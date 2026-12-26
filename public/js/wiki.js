@@ -65,13 +65,22 @@
       let el = t, cap = text(t.caption) || (hy > 0 && new Set(grid[0]).size === 1 ? grid[0][0] : ""); while (!cap && el) { el = el.previousElementSibling || el.parentElement; if (!el || el === doc.body) break; if (/^H[2-5]$/.test(el.tagName)) cap = text(el); else if (el.querySelector) { const hs = el.classList.contains("mw-heading") && el.querySelector("h2,h3,h4"); if (hs) cap = text(hs); } }
       out.push({ caption: cap.slice(0, 110), head: cols.map(c => c.h.slice(0, 40)), rows });
     }
-    const ranked = want === "rank" ? out.filter(t => t.head.some(h => /^(rank|pos\.?|position|no\.?|#|current rank)/i.test(h))) : out;
-    return (ranked.length ? ranked : out).sort((a, b) => score(b, want) - score(a, want)).slice(0, max);
+    const all = out.map(t => ({ t, s: score(t, want) })).sort((a, b) => b.s - a.s);
+    return all.filter(x => x.s > -5 && x.s >= all[0].s - 6).slice(0, max).map(x => x.t);
   }
+  // Current ranking tables first; old, amateur or explanatory tables last.
   function score(t, want) {
-    const c = `${t.caption} ${t.head.join(" ")}`.toLowerCase(); let s = Math.min(t.rows.length, 30) / 10;
-    if (want === "rank" ? /rank|top 20|top 10|points|current/.test(c) : /champion|winner|final|medal|record|titles|results|gold/.test(c)) s += 6;
-    if (/criteria|method|formula|multiplier|format|broadcast|qualification|sponsor|weight/.test(c)) s -= 8;
+    const cap = t.caption.toLowerCase(), h = t.head.map(x => x.toLowerCase()), has = r => h.some(x => r.test(x)); let s = Math.min(t.rows.length, 30) / 10;
+    if (want === "rank") {
+      if (has(/^(rank|pos\.?|position|no\.?|#|current rank|rk\.?)$/)) s += 4;
+      if (has(/point|rating|pts/)) s += 5;
+      if (has(/team|nation|country|player|member|name|athlete|fighter|wrestler|champion/)) s += 2;
+      if (/current|as of|top \d+|rankings? /.test(cap)) s += 3;
+      if (t.rows[0] && /^=?1\b/.test(t.rows[0][0])) s += 3;
+      if (/histor|former|previous|year-end|by year|amateur|longest|number one|no\. ?1|leaders|all-time|highest|weeks|summary|timeline/.test(`${cap} ${h.join(" ")}`)) s -= 12;
+      if (has(/^(start|end|from|until|years?|season|date reached)$/)) s -= 8;
+    } else if (/champion|winner|final|medal|record|titles|results|gold/.test(`${cap} ${h.join(" ")}`)) s += 6;
+    if (/criteria|method|formula|multiplier|format|broadcast|qualification|sponsor|weight(ing|s)|zone|importance|calculat/.test(`${cap} ${h.join(" ")}`)) s -= 9;
     return s;
   }
   async function tables(title, want) {

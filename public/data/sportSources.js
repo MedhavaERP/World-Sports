@@ -5,7 +5,7 @@ sport-football|Association football|FIFA Men's World Ranking;FIFA Women's World 
 sport-cricket|Cricket|ICC Men's Test Team Rankings;ICC Men's ODI Team Rankings;ICC Men's T20I Team Rankings;ICC Women's ODI and T20I rankings|Cricket World Cup;ICC Men's T20 World Cup;List of Indian Premier League seasons and results
 sport-basketball|Basketball|FIBA Men's World Ranking;FIBA Women's World Ranking|List of NBA champions;FIBA Basketball World Cup;List of NBA career scoring leaders
 sport-hockey|Field hockey|FIH World Rankings|Men's FIH Hockey World Cup;Women's FIH Hockey World Cup;Field hockey at the Summer Olympics
-sport-tennis|Tennis|ATP rankings;WTA rankings|List of Grand Slam men's singles champions;List of Grand Slam women's singles champions
+sport-tennis|Tennis||List of Grand Slam men's singles champions;List of Grand Slam women's singles champions
 sport-volleyball|Volleyball|FIVB Senior World Rankings|FIVB Men's Volleyball World Championship;FIVB Women's Volleyball World Championship
 sport-table-tennis|Table tennis|ITTF World Ranking|World Table Tennis Championships;Table tennis at the Summer Olympics
 sport-baseball|Baseball|WBSC World Rankings|List of World Series champions;World Baseball Classic
