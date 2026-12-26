@@ -22,6 +22,7 @@ These rules apply to everyone who changes this site, people and AI tools alike. 
 8. Reference data stored in the site (history, legends, sports guide) must be labelled as such and carry a source link. Do not call it "verified" or "official" unless someone has checked it.
 
 ## 2. Sources and permission
+0. Never present someone else's report, news, statement or video as our own. Name the source and link to the original every time. Quote only a short part. Only the interface language is ours.
 1. Show the source of scores and news. News shows headline, short summary, photo credit and a link; never the full article.
 2. Free access is not permission. Record what each source allows in the table below before using it, and update it when terms change.
 3. Never get around logins, paywalls, blocks, bot checks or rate limits.
@@ -32,6 +33,8 @@ These rules apply to everyone who changes this site, people and AI tools alike. 
 |---|---|---|
 | ESPN public web feeds (`site.api.espn.com`) | Scores, tables, squads, news, logos | No official public API and no written permission found. Can change or stop at any time. Ask ESPN before promoting the site widely. |
 | TheSportsDB (free key) | Volleyball, darts, handball, snooker, table tennis, badminton, field hockey | Community database with a free key. Terms not confirmed. One review says the free plan does not allow app-store apps: read their terms before making an app. |
+| Wikipedia (`*.wikipedia.org`) | History, world rankings, champions, records and sport names for the 100 sports | Free to reuse under CC BY-SA 4.0. Always show the article name, link and licence. Anyone can edit it. |
+| The GDELT Project | News search for every sport, in many languages | Open project. Limit: one request every 5 seconds. Credit and link shown. Read its terms before heavy use. |
 | flagcdn.com | Country flags | Check terms before heavy use. |
 | OpenLigaDB | Not used yet | Works. Reported to be under the Open Database License. Mostly German leagues. |
 | OpenF1, Jolpica F1 | Not used yet | Both work. Terms not checked. |
@@ -43,6 +46,7 @@ These rules apply to everyone who changes this site, people and AI tools alike. 
 2. List a broadcaster only when the feed supplies it, with its country.
 
 ## 4. Sports covered
+0. All 100 sports in `public/data/allSportsDirectory.js` are listed on the home page in order and each has its own page. The order is an estimate and must say so. Rankings, champions and history come from the pages named in `public/data/sportSources.js`; after editing that file run `npm run check:wiki`.
 1. This is a world sports site, not a cricket site. Add sports and leagues whenever a real source exists.
 2. A sport without a source keeps its page, says that no source is connected, and links to the official body.
 
@@ -54,6 +58,17 @@ These rules apply to everyone who changes this site, people and AI tools alike. 
 5. No emoji in place of icons. Do not copy another site's name, logo or layout.
 6. Every button must do something. Remove a button that has no function.
 7. Every page must work at 390 px wide, by keyboard, and with readable contrast (WCAG AA).
+
+## 5a. Languages
+1. 24 languages: English, 12 Indian and 11 others. Texts are in `public/lang/*.json`; every file must have the same keys (`npm test` checks this).
+2. Team names, player names and quotes are not translated. When something exists only in English, say so.
+3. The translations were written by AI. Ask a fluent speaker to check a language before promoting it.
+4. Urdu and Arabic run right to left.
+
+## 5b. What each page must have
+1. Match page: score, report quote with link, scorecard, commentary, statistics, line-ups, last matches, head to head, videos (links), where to watch. A part appears only when the source supplies it.
+2. Sport page: overview, matches, news, rankings, history, champions and records, top players, official links.
+3. Do not copy content from Cricbuzz, Sofascore, Flashscore, BBC, Sky or similar sites. Match their depth with open sources.
 
 ## 6. Code and safety
 1. The site is plain HTML, CSS and JavaScript in `public/` and runs without a build. Run `npm run build:css` only after using new Tailwind classes.
@@ -75,3 +90,4 @@ These rules apply to everyone who changes this site, people and AI tools alike. 
 - 27 Dec 2026: rebuilt with live feeds only. Removed fake live matches, sample fantasy data, invented player ratings, placeholder videos and unrelated photos. New name, logo and design. Added the source permission table.
 - 27 Dec 2026: added section 0 (understand, explain, ask, wait for "go ahead", then act). The owner does not like the green and orange colours; a new colour direction is being agreed.
 - 27 Dec 2026: owner chose white, navy and red. Whole site restyled; logo A (Speed W) is final.
+- 27 Dec 2026: all 100 sports listed and given pages; match, team and player pages; commentary; any-date matches; 24 languages; sources credited everywhere; unsourced reports, biographies and rankings removed.

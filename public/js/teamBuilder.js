@@ -57,7 +57,7 @@
     const m = match(), all = players(), box = $("tb-body"); if (!box) return;
     if (!T.squads.length) { box.innerHTML = `<div class="panel p-8 text-center text-slate-300">${T.busy ? "Loading the real squads…" : esc(T.msg || "Choose a match above. The player lists come from the official squads in the feed.")}</div>`; return; }
     const problems = check(T.picks, all, m.hub), kinds = NAMES[m.hub].concat(all.some(p => p.kind === "Role not listed") ? "Role not listed" : []);
-    box.innerHTML = `<div class="grid lg:grid-cols-12 gap-6 items-start">
+    box.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <div class="lg:col-span-7 panel p-4">
         <div class="flex items-center justify-between gap-3 flex-wrap mb-3"><p class="font-bold text-white text-lg">${T.picks.length} / 11 selected</p><p class="text-sm ${problems.length ? "text-amber-400" : "text-emerald-400"}">${esc(problems.length ? problems.join(" · ") : "Valid team")}</p></div>
         <div class="flex gap-2 overflow-x-auto no-scrollbar mb-3">${["All", ...kinds].map(k => `<button data-tb="role" data-v="${esc(k)}" class="pill ${T.role === k ? "pill-on" : ""}">${esc(k)}</button>`).join("")}</div>

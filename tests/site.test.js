@@ -8,7 +8,7 @@ const list = d => fs.readdirSync(new URL(`../public/${d}`, import.meta.url)).map
 
 test("no stored matches, sample data or placeholder video in the site", () => {
   const all = ["index.html", ...list("js"), ...list("data")].map(read).join("\n");
-  for (const bad of ["LIVE_MATCHES_DATABASE", "FANTASY_DATA", "SPORTS_NEWS_DATA", "LIVE_BROADCASTS_DATA", "50q1fPtNK_Q", "statusBadge", "selPct", "radar", "images.unsplash.com", "SPORTSDUNIA", "OmniSport"]) assert.ok(!all.includes(bad), bad);
+  for (const bad of ["LIVE_MATCHES_DATABASE", "FANTASY_DATA", "SPORTS_NEWS_DATA", "LIVE_BROADCASTS_DATA", "50q1fPtNK_Q", "statusBadge", "selPct", "radar", "images.unsplash.com", "SPORTSDUNIA", "OmniSport", "vintageReport", "searchKnowledgeGraph"]) assert.ok(!all.includes(bad), bad);
 });
 test("every script and style named in index.html exists", () => {
   for (const [, f] of read("index.html").matchAll(/(?:src|href)="((?:js|data|vendor|icons|fonts)\/[^"]+|[\w.]+\.(?:css|webmanifest))"/g)) assert.ok(fs.existsSync(new URL(`../public/${f}`, import.meta.url)), f);
@@ -24,4 +24,17 @@ test("server: pages work and files outside public/ are not served", async () => 
     assert.match(await raw("/"), /^HTTP\/1.1 200/); assert.match(await raw("/js/app.js"), /text\/javascript/);
     for (const p of ["/../package.json", "/..%2fpackage.json", "/..%5cpackage.json", "/js/../../server.js", "/%00", "/%zz", "/nope"]) assert.match(await raw(p), /^HTTP\/1.1 40[04]/, p);
   } finally { server.close(); }
+});
+
+test("100 sports, ranked 1 to 100, each with a page source and a unique id", () => {
+  const w = {}; new Function("window", read("data/allSportsDirectory.js") + read("data/sportSources.js"))(w);
+  const L = w.ALL_SPORTS_DIRECTORY; assert.equal(L.length, 100); assert.deepEqual(L.map(s => s.rank), L.map((_, i) => i + 1));
+  assert.equal(new Set(L.map(s => s.id)).size, 100);
+  const src = new Set(w.SPORT_SOURCES.map(s => s.id)); assert.deepEqual(L.filter(s => !src.has(s.id)).map(s => s.id), []);
+});
+test("every language has every text, and every text used exists", () => {
+  const en = JSON.parse(read("lang/en.json")), keys = Object.keys(en).sort(), files = list("lang"); assert.equal(files.length, 24);
+  for (const f of files) { const d = JSON.parse(read(f)); assert.deepEqual(Object.keys(d).sort(), keys, f); assert.ok(Object.values(d).every(v => v.trim()), f); }
+  const code = ["index.html", ...list("js")].map(read).join("\n");
+  for (const [, k] of code.matchAll(/(?:\bt|I18n\.t)\("(\w+)"\)|data-(?:t|ph)="(\w+)"/g).map(m => [0, m[1] || m[2]])) assert.ok(en[k], k);
 });

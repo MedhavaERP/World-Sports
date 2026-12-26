@@ -40,7 +40,6 @@ window.PlayerStats = {
       const matchSearch = !this.searchQuery ||
         p.name.toLowerCase().includes(this.searchQuery) ||
         p.country.toLowerCase().includes(this.searchQuery) ||
-        p.badge.toLowerCase().includes(this.searchQuery) ||
         p.role.toLowerCase().includes(this.searchQuery);
 
       return matchSport && matchSearch;
@@ -108,7 +107,6 @@ window.PlayerStats = {
                   </span>
                 </div>
                 <h3 class="text-lg font-bold font-display text-white group-hover:text-cyan-300 transition-colors mt-2 leading-tight">${p.name}</h3>
-                <div class="text-xs text-amber-400 font-semibold mt-0.5">${p.badge}</div>
                 <div class="text-xs text-slate-400 font-mono mt-0.5">${p.role} • Era: ${p.era}</div>
               </div>
             </div>
@@ -124,9 +122,7 @@ window.PlayerStats = {
             </div>
 
             <p class="text-xs text-slate-500 mt-3">Reference: ${p.sourceCredit}</p>
-            <p class="text-xs text-slate-300 mt-2 line-clamp-3 leading-relaxed font-sans">
-              ${p.bio}
-            </p>
+            <a class="text-cyan-400 underline text-sm mt-2 inline-block" href="${Wiki.pageUrl(p.name.replace(/^(Sir|Major) /, "").replace(/ \(.*\)/, ""))}" target="_blank" rel="noopener noreferrer">Wikipedia ↗</a>
           </div>
 
           <div class="mt-4 pt-3 border-t border-slate-800 flex items-center space-x-2">
@@ -208,7 +204,6 @@ window.PlayerStats = {
                 <span class="text-xs font-bold text-cyan-400">${p1.country}</span>
               </div>
               <h3 class="text-xl font-bold font-display text-white mt-0.5">${p1.name}</h3>
-              <span class="text-xs text-amber-400 font-semibold">${p1.badge}</span>
             </div>
             
             <div class="px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-400 font-black font-display text-base">VS</div>
@@ -219,7 +214,6 @@ window.PlayerStats = {
                 <img src="${p2.flagUrl}" class="w-5 h-3.5 rounded object-cover shadow-xs border border-slate-700" alt="">
               </div>
               <h3 class="text-xl font-bold font-display text-white mt-0.5">${p2.name}</h3>
-              <span class="text-xs text-amber-400 font-semibold">${p2.badge}</span>
             </div>
           </div>
 

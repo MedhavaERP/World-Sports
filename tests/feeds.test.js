@@ -50,3 +50,16 @@ test("only plain https links are accepted", () => {
   assert.equal(F.safeUrl("javascript:alert(1)"), ""); assert.equal(F.safeUrl('https://x.com/"onclick='), "");
   assert.equal(F.safeUrl("http://www.espn.com/a"), "https://www.espn.com/a");
 });
+
+test("match detail: scorecard, report quote with link, videos only as links", () => {
+  const d = F.parseDetail({ matchcards: [{ headline: "Batting", teamName: "A", inningsNumber: "1", runs: "81", total: "(3 wkts)", playerDetails: [{ playerName: "X", runs: "48", ballsFaced: "68", fours: "5", sixes: "0", dismissal: "caught" }] }],
+    article: { headline: "H", description: "D", story: "FULL TEXT", links: { web: { href: "http://www.espn.com/r" } } }, videos: [{ headline: "V", links: { web: { href: "https://www.espn.com/v" }, source: { href: "https://x/y.mp4" } } }] });
+  assert.deepEqual(d.cards[0].rows[0], ["X", "48", "68", "5", "0"]); assert.equal(d.report.link, "https://www.espn.com/r");
+  assert.ok(!JSON.stringify(d).includes("FULL TEXT"), "the full article is never carried"); assert.ok(!JSON.stringify(d).includes(".mp4"));
+  assert.deepEqual(F.parseDetail(null).cards, []);
+});
+test("world news keeps the publisher and drops unsafe links and repeats", () => {
+  const a = (title, url) => ({ title, url, domain: "x.com", seendate: "20261226T101500Z", language: "English" });
+  const r = F.parseWorldNews({ articles: [a("Kabaddi final today", "https://x.com/1"), a("Kabaddi final today", "https://x.com/2"), a("Kabaddi", "javascript:1"), a("Other", "https://x.com/3")] }, ["kabaddi"]);
+  assert.equal(r.length, 1); assert.equal(r[0].source, "x.com"); assert.equal(r[0].date, "2026-12-26T10:15:00Z");
+});

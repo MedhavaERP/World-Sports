@@ -75,3 +75,11 @@ img[data-fallback]:not(.pic) { filter: drop-shadow(0 0 .7px rgba(10, 26, 60, .55
 input[type=search]::-webkit-search-cancel-button { display: none; }
 :focus-visible { outline: 3px solid #2f6fed; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.rk { font-family: "Libre Franklin", sans-serif; font-variant-numeric: tabular-nums; font-weight: 700; font-size: .875rem; color: var(--red-ink); width: 1.9rem; flex-shrink: 0; letter-spacing: 0; }
+.lang { width: 7.6rem; padding-inline: .6rem; } .lang option, .lang optgroup { color: #0a1a3c; background: #fff; }
+/* negative letter spacing breaks joined scripts such as Devanagari and Arabic */
+html:not(.latin) body :is(h1, h2, h3, a, p, span, button) { letter-spacing: 0 !important; } html:not(.latin) :is(.h-section, .side .team, .story h3) { line-height: 1.35; }
+[dir=rtl] .side.r { text-align: left; } [dir=rtl] .hero::before { clip-path: polygon(42% 0, 100% 0, 100% 100%, 58% 100%); } [dir=rtl] :is(td, th).text-right { text-align: left; } [dir=rtl] .text-left { text-align: right; } [dir=rtl] .brand, [dir=rtl] .num { direction: ltr; }
+@media (max-width: 420px) { .top .lang { width: 5.2rem; } .top .wrap { gap: .6rem; } }
+/* English scores and names keep their own reading order inside Urdu and Arabic pages */
+[dir=rtl] :is(p, h1, h2, h3, span, td, th, li, a) { unicode-bidi: plaintext; } [dir=rtl] :is(p, h1, h2, h3, li) { text-align: right; }

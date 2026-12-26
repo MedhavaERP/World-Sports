@@ -1,6 +1,6 @@
 # World Sports
 
-Real live scores, fixtures, results, tables and sports news for 20+ sports. Non-profit.
+Real live scores, match reports, rankings, history and news for 100 sports, in 24 languages. Non-profit.
 
 ```bash
 npm start
@@ -9,7 +9,8 @@ npm start
 Then open http://localhost:3000. Needs Node 20 or newer and no installation.
 
 - `public/` is the website
-- `public/js/feeds.js` is the only place matches and news come from
+- `public/js/feeds.js` is the only place matches and news come from; `public/js/wiki.js` reads history and rankings from Wikipedia
+- `public/lang/` holds the 24 languages
 - `npm test` runs the checks; `npm run check:live` asks every live source for data
 - [Rule book](docs/RULE_BOOK.md): read before changing anything
 - [Going live on Firebase](docs/GO_LIVE_FIREBASE.md)

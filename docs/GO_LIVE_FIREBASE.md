@@ -20,7 +20,7 @@ Status: ready to deploy, **not deployed**. Nothing goes live until the owner say
    npx firebase-tools hosting:channel:deploy preview --project YOUR-PROJECT
    ```
    This gives a private test link that expires after 7 days.
-3. Open the test link on a real phone and computer. **Scores must appear.** See the risk below.
+3. Open the test link on a real phone and computer. **Scores must appear, and one sport's Rankings and News tabs must load.** See the risk below.
 4. When everything is approved:
    ```bash
    npx firebase-tools deploy --only hosting --project YOUR-PROJECT
