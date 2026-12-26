@@ -57,7 +57,7 @@
   const logo = (t, cls = "w-7 h-7") => t.logo
     ? `<img src="${esc(t.logo)}" alt="" loading="lazy" class="${cls} object-contain flex-shrink-0" data-fallback="${esc(initials(t))}">`
     : `<span class="mono-mark ${cls} text-[11px]" aria-hidden="true">${esc(initials(t))}</span>`;
-  const MARK = `<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#ws-mark"/></svg>`;
+  const MARK = `<svg viewBox="0 0 214 160" aria-hidden="true"><use href="#ws-mark"/></svg>`;
   // Team colours come from the feed. They are darkened until white text is readable on them (contrast 5:1).
   function shade(c, base) {
     if (!c) return base;

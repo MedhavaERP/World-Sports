@@ -15,8 +15,8 @@ h1, h2, .font-display { font-weight: 700; font-family: "Sora", sans-serif; lette
 
 /* header and footer */
 .top { background: var(--navy); color: #fff; }
-.brand { display: flex; align-items: center; gap: .65rem; font-family: "Sora", sans-serif; font-weight: 800; line-height: .9; letter-spacing: -.05em; font-size: 1.2rem; color: #fff; }
-.brand svg { width: 2.75rem; height: 2.75rem; }
+.brand { display: block; flex-shrink: 0; color: #fff; } .brand svg { display: block; height: 2.3rem; width: auto; } .brand-lg svg { height: 3.6rem; }
+@media (max-width: 420px) { .brand svg { height: 1.95rem; } .brand-lg svg { height: 3.2rem; } }
 .nav-link { position: relative; padding: 1.5rem .75rem; font-size: .9375rem; font-weight: 600; color: #cdd6e8; white-space: nowrap; }
 .nav-link:hover, .nav-link[aria-current] { color: #fff; } .nav-link[aria-current]::after { content: ""; position: absolute; inset: auto .75rem 0; height: 4px; background: var(--red); }
 .menu-link { padding: .85rem 0; font-size: 1.0625rem; font-weight: 600; border-bottom: 1px solid rgba(255, 255, 255, .16); } .menu-link:hover { text-decoration: underline; } .menu-link[aria-current] { box-shadow: inset 0 -3px var(--red); }
@@ -75,4 +75,3 @@ img[data-fallback]:not(.pic) { filter: drop-shadow(0 0 .7px rgba(10, 26, 60, .55
 input[type=search]::-webkit-search-cancel-button { display: none; }
 :focus-visible { outline: 3px solid #2f6fed; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-.brand-lg { font-size: 1.6rem; line-height: .9; } .brand-lg svg { width: 3.8rem; height: 3.8rem; }

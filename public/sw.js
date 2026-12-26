@@ -1,5 +1,5 @@
 // Keeps the site's own files for offline opening. Scores and news are never cached: an old score must not look live.
-const CACHE = "world-sports-v2";
+const CACHE = "world-sports-v3";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {

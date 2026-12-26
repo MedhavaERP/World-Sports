@@ -47,9 +47,9 @@ These rules apply to everyone who changes this site, people and AI tools alike. 
 2. A sport without a source keeps its page, says that no source is connected, and links to the official body.
 
 ## 5. Design
-1. Name: World Sports. Logo: being chosen between A (Speed W) and B (Globe ball). B is in the site until the owner decides (`public/icons/logo-mark.svg` for light, `logo-mark-white.svg` for dark). Do not stretch or recolour it.
+1. Name: World Sports. Logo: Speed W, a navy W whose last stroke is red and rises (final, chosen by the owner). Files in `public/icons/`: `logo.svg` and `logo-mark.svg` for light backgrounds, `logo-white.svg` and `logo-mark-white.svg` for dark. Do not stretch, recolour or redraw it.
 2. Colours: white page, navy `#0a1a3c`, red `#e2062c`, light grey `#f1f4f9`. Red is only for the logo, live matches, links and the main button. No green or orange theme: the owner rejected it.
-3. Fonts: Sora for headings and the logo name, Libre Franklin for text and scores. Fonts are stored in the site.
+3. Fonts: Sora for headings, Libre Franklin for text and scores. Fonts are stored in the site.
 4. The lead match uses the real colours of the two teams, darkened until white text is readable. A top news photo sits beside it.
 5. No emoji in place of icons. Do not copy another site's name, logo or layout.
 6. Every button must do something. Remove a button that has no function.
@@ -74,4 +74,4 @@ These rules apply to everyone who changes this site, people and AI tools alike. 
 ## Change log
 - 27 Dec 2026: rebuilt with live feeds only. Removed fake live matches, sample fantasy data, invented player ratings, placeholder videos and unrelated photos. New name, logo and design. Added the source permission table.
 - 27 Dec 2026: added section 0 (understand, explain, ask, wait for "go ahead", then act). The owner does not like the green and orange colours; a new colour direction is being agreed.
-- 27 Dec 2026: owner chose white, navy and red. Whole site restyled; logo decision (A or B) pending.
+- 27 Dec 2026: owner chose white, navy and red. Whole site restyled; logo A (Speed W) is final.
