@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live scores and sports news | World Sports</title>
+  <meta name="description" content="Real live scores, fixtures, results, tables and news for cricket, football, basketball, tennis and more, with the source shown.">
+  <meta property="og:title" content="World Sports"><meta property="og:description" content="Real live scores, fixtures, results and sports news."><meta property="og:type" content="website">
+  <meta name="theme-color" content="#04291f">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="tailwind.css"><link rel="stylesheet" href="styles.css">
+</head>
+<body class="min-h-screen flex flex-col">
+  <svg width="0" height="0" class="absolute" aria-hidden="true"><defs><mask id="ws-cut"><rect width="512" height="512" fill="#fff"/><path d="M52 60 L172 440 L256 214 L340 440 L460 60" fill="none" stroke="#000" stroke-width="46" stroke-miterlimit="8"/></mask><symbol id="ws-mark" viewBox="0 0 512 512"><circle cx="256" cy="256" r="240" fill="#ff4b1f" mask="url(#ws-cut)"/></symbol></defs></svg>
+  <a href="#main" onclick="event.preventDefault();document.getElementById('main').focus()" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-3 focus:bg-cyan-400 focus:text-slate-950">Skip to content</a>
+  <header class="top sticky top-0 z-40">
+    <div class="wrap h-[4.25rem] flex items-center gap-5">
+      <a href="#/home" class="brand" aria-label="World Sports, home"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#ws-mark"/></svg><span>WORLD<br>SPORTS</span></a>
+      <nav aria-label="Main" class="hidden xl:flex items-center"><a data-nav href="#/home" class="nav-link">Home</a><a data-nav href="#/live" class="nav-link">Live scores</a><a data-nav href="#/news" class="nav-link">News</a><a data-nav href="#/sport/cricket" class="nav-link">Cricket</a><a data-nav href="#/sport/football" class="nav-link">Football</a><a data-nav href="#/sport/basketball" class="nav-link">Basketball</a><a data-nav href="#/sport/tennis" class="nav-link">Tennis</a><a data-nav href="#/sports" class="nav-link">All sports</a></nav>
+      <div class="relative flex-1 max-w-xs ml-auto">
+        <input type="search" id="global-search-input" role="combobox" aria-expanded="false" aria-controls="live-search-dropdown" aria-label="Search sports, teams and players" autocomplete="off" placeholder="Search" class="field w-full pr-9">
+        <button id="search-clear-btn" aria-label="Clear search" class="hidden absolute right-3 top-2 text-slate-400 hover:text-white">✕</button>
+        <div id="live-search-dropdown" class="hidden fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 sm:w-[26rem] top-16 sm:top-12 bg-slate-900 rounded-2xl shadow-2xl border border-slate-700 overflow-y-auto max-h-[70vh] z-50"></div>
+      </div>
+      <button id="menu-btn" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menu" class="arrow flex-shrink-0">☰</button>
+    </div>
+    <nav id="mobile-menu" aria-label="All pages" class="hidden top border-t border-slate-700 max-h-[75vh] overflow-y-auto"><div class="wrap py-4 grid grid-cols-2 sm:grid-cols-4 gap-x-6"><a data-nav href="#/home" class="menu-link">Home</a><a data-nav href="#/live" class="menu-link">Live scores</a><a data-nav href="#/news" class="menu-link">News</a><a data-nav href="#/sport/cricket" class="menu-link">Cricket</a><a data-nav href="#/sport/football" class="menu-link">Football</a><a data-nav href="#/sport/basketball" class="menu-link">Basketball</a><a data-nav href="#/sport/tennis" class="menu-link">Tennis</a><a data-nav href="#/sports" class="menu-link">All sports</a><a data-nav href="#/sport/f1" class="menu-link">Formula 1</a><a data-nav href="#/sport/kabaddi" class="menu-link">Kabaddi</a><a data-nav href="#/sport/hockey" class="menu-link">Field hockey</a><a data-nav href="#/olympics" class="menu-link">Olympics</a><a data-nav href="#/archive" class="menu-link">Historic matches</a><a data-nav href="#/legends" class="menu-link">Legends</a><a data-nav href="#/fantasy" class="menu-link">Team builder</a><a data-nav href="#/trends" class="menu-link">Records and venues</a><a data-nav href="#/about" class="menu-link">About and sources</a></div></nav>
+  </header>
+  <div id="rail" class="rail no-scrollbar" role="region" aria-label="Score ticker"></div>
+  <main id="main" tabindex="-1" class="wrap flex-1 pb-20 outline-none">
+    <section data-page="home">
+      <h1 class="sr-only">World Sports: live scores and sports news</h1>
+      <div id="hero" class="hero first bleed"></div>
+      <div class="py-12 sm:py-16">
+        <div class="flex items-end justify-between gap-3 flex-wrap mb-6"><h2 class="h-section">Matches</h2><a href="#/live" class="more">All matches</a></div>
+        <div class="flex flex-wrap gap-x-6 gap-y-3 mb-5"><div id="home-status" class="flex gap-2 overflow-x-auto no-scrollbar"></div><div id="home-sports" class="flex gap-2 overflow-x-auto no-scrollbar min-w-0"></div></div>
+        <div id="home-strip" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+        <p id="home-updated" class="text-sm text-slate-400 mt-4"></p>
+      </div>
+      <div class="paper bleed"><div class="wrap py-12 sm:py-16">
+        <div class="flex items-end justify-between gap-3 mb-7"><h2 class="h-section">Latest news</h2><a href="#/news" class="more">All news</a></div>
+        <div id="home-news" class="grid lg:grid-cols-12 gap-x-8 gap-y-10"></div>
+      </div></div>
+      <div class="py-12 sm:py-16"><h2 class="h-section mb-5">Every sport</h2><div id="home-categories" class="index grid sm:grid-cols-2 lg:grid-cols-3 gap-x-12"></div></div>
+    </section>
+    <section data-page="live" class="hidden space-y-5 pt-10">
+      <div><h1 class="h-section">Live scores</h1><p id="live-updated" class="text-xs text-slate-500 mt-1"></p></div>
+      <div><div id="live-sports" class="flex gap-2 overflow-x-auto no-scrollbar pb-2"></div><div id="live-status" class="flex gap-2 overflow-x-auto no-scrollbar"></div></div>
+      <div id="live-list" class="space-y-8"></div>
+    </section>
+    <section data-page="news" class="hidden space-y-5 pt-10">
+      <div><h1 class="h-section">Sports news</h1><p class="text-sm text-slate-400 mt-1">Headlines from ESPN. Each story opens on the publisher's site.</p></div>
+      <div id="news-sports" class="flex gap-2 overflow-x-auto no-scrollbar"></div><div id="news-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-10"></div>
+    </section>
+    <section data-page="sport" class="hidden space-y-5 pt-10">
+      <div><h1 id="hub-title" class="h-section"></h1><p id="hub-sub" class="text-sm text-slate-400 mt-1"></p></div>
+      <div id="hub-tabs" class="flex gap-2 overflow-x-auto no-scrollbar"></div><div id="hub-content"></div>
+    </section>
+    <section data-page="sports" class="hidden space-y-8 pt-10">
+      
+      <!-- Directory Hero Header -->
+      <div class="page-head">
+        <div class="relative z-10 max-w-3xl">
+          <h1 class="h-section">
+            100 sports of the world
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+            A guide to Olympic and other major sports. The order and fan numbers are approximate estimates, not official figures.
+          </p>
+        </div>
+      </div>
+
+      <!-- Filters & Search Toolbar -->
+      <div class="space-y-4">
+        <!-- Category Filter Pills -->
+        <div class="flex items-center space-x-2 overflow-x-auto pb-1" id="sports-dir-category-pills"></div>
+        
+        <!-- Sub-bar: Olympic Filter + Search Inside Directory -->
+        <div class="flex items-center justify-between flex-wrap gap-3 pt-2 border-t border-slate-800">
+          <div class="flex items-center space-x-2 overflow-x-auto text-xs font-mono">
+            <button data-olympic="all" onclick="SportsDirectoryEngine.setOlympicFilter('all')" class="pill pill-on">All Disciplines</button>
+            <button data-olympic="summer" onclick="SportsDirectoryEngine.setOlympicFilter('summer')" class="pill">Summer Olympics (IOC)</button>
+            <button data-olympic="winter" onclick="SportsDirectoryEngine.setOlympicFilter('winter')" class="pill">Winter Olympics</button>
+            <button data-olympic="la28" onclick="SportsDirectoryEngine.setOlympicFilter('la28')" class="pill">LA 2028 Additions</button>
+          </div>
+
+          <div class="relative w-full sm:w-72">
+            <input type="text" id="sports-dir-search-input"
+              placeholder="Search sport, athlete, federation..."
+              class="w-full bg-slate-900 border border-slate-800 rounded-xl py-1.5 pl-8 pr-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 font-mono">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5"></i>
+          </div>
+
+          <span class="text-xs font-mono text-cyan-400 font-bold" id="sports-dir-count-badge"></span>
+        </div>
+      </div>
+
+      <!-- 1-100 Sports Cards Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="sports-dir-grid-container">
+        <!-- Injected by sportsDirectoryEngine.js -->
+      </div>
+    </section>
+    <section data-page="olympics" class="hidden space-y-8 pt-10">
+      
+      <!-- Olympics Hero Header -->
+      <div class="page-head">
+        <div class="relative z-10 max-w-3xl">
+          <h1 class="h-section">
+            Olympic Games almanac
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+            Selected Summer Games from Athens 1896 to Paris 2024, and what is new at Los Angeles 2028.
+          </p>
+        </div>
+      </div>
+
+      <!-- LA 2028 Olympic Additions Card -->
+      <div class="bg-slate-900/90 rounded-3xl p-6 border border-slate-800 shadow-lg">
+        <h2 class="text-2xl font-bold font-display text-white mb-2">Confirmed New Sports for Los Angeles 2028 (LA28)</h2>
+        <p class="text-xs text-slate-400 mb-6">Approved by the 141st IOC Session in Mumbai. </p>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4" id="olympics-la28-sports">
+          <!-- Injected by olympicsHubEngine.js -->
+        </div>
+      </div>
+
+      <!-- All-Time Olympic Medal Table -->
+      <div class="bg-slate-900/90 rounded-3xl p-6 border border-slate-800 shadow-lg">
+        <h3 class="text-xl font-bold font-display text-white mb-2 flex items-center space-x-2">
+          <span>All-Time Olympic Summer Games Medal Standings</span>
+        </h3>
+        <p class="text-xs text-slate-400 mb-6">Local reference data up to Paris 2024. Totals can change when medals are reallocated.</p>
+        <div id="olympics-alltime-medals">
+          <!-- Injected by olympicsHubEngine.js -->
+        </div>
+      </div>
+
+      <!-- Modern Olympic Host Cities & Historic Highlights Timeline -->
+      <div class="space-y-4">
+        <h3 class="text-xl font-bold font-display text-white flex items-center space-x-2">
+          <span>Summer Games and highlights</span>
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="olympics-editions-timeline">
+          <!-- Injected by olympicsHubEngine.js -->
+        </div>
+      </div>
+
+    </section>
+    <section data-page="archive" class="hidden space-y-6 pt-10">
+      <div class="page-head">
+        <div class="relative z-10 max-w-3xl">
+          <h1 class="h-section">
+            Famous matches, 1928 to 2024
+          </h1>
+          <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+            From Bradman's 334 in the 1930 Ashes, Jesse Owens 1936 Berlin, Pelé's 1958 World Cup, Bob Beamon 1968, Kapil Dev 1983, Maradona 1986, Jordan 1998, to Bolt 2008, Neeraj Chopra 2021, and Messi 2022.
+          </p>
+        </div>
+      </div>
+
+      <!-- Filters Bar -->
+      <div class="space-y-3">
+        <div class="flex items-center space-x-2 overflow-x-auto pb-1" id="archive-decade-filters"></div>
+        <div class="flex items-center justify-between flex-wrap gap-2 pt-1 border-t border-slate-800">
+          <div class="flex items-center space-x-2 overflow-x-auto" id="archive-sport-filters"></div>
+          <span class="text-xs font-mono text-slate-400" id="archive-match-count"></span>
+        </div>
+      </div>
+
+      <!-- Historic Matches Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="archive-grid-container"></div>
+    </section>
+    <section data-page="legends" class="hidden space-y-8 pt-10">
+      <h1 class="h-section">Legends</h1>
+      <div id="h2h-comparison-section" class="bg-slate-900/90 rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-6 flex-wrap gap-3">
+          <div>
+            <h2 class="text-2xl font-bold font-display text-white">Compare two legends</h2>
+          </div>
+          
+          <div class="flex items-center space-x-2 sm:space-x-3 flex-wrap gap-2">
+            <div>
+              <span class="text-xs text-cyan-400 font-mono font-bold block mb-1">Player 1:</span>
+              <select aria-label="Player 1" id="select-player-1" class="w-48 sm:w-64 bg-slate-950 text-white font-bold text-xs py-2 px-3 rounded-xl border border-cyan-500 shadow-xs focus:outline-none focus:ring-2 focus:ring-cyan-400 cursor-pointer"></select>
+            </div>
+            <div class="pt-4 font-display font-black text-slate-500 text-sm">VS</div>
+            <div>
+              <span class="text-xs text-amber-400 font-mono font-bold block mb-1">Player 2:</span>
+              <select aria-label="Player 2" id="select-player-2" class="w-48 sm:w-64 bg-slate-950 text-white font-bold text-xs py-2 px-3 rounded-xl border border-amber-500 shadow-xs focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer"></select>
+            </div>
+          </div>
+        </div>
+
+        <div id="comparison-results"></div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <h3 class="text-xl font-bold font-display text-white">20 sporting legends</h3>
+            <p class="text-xs text-slate-400">Career figures are local reference data. For players still active they may be out of date.</p>
+          </div>
+          <div class="flex items-center space-x-2 overflow-x-auto" id="player-sport-filters"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="players-grid-container"></div>
+      </div>
+    </section>
+    <section data-page="fantasy" class="hidden space-y-5 pt-10">
+      <div><h1 class="h-section">Team builder</h1><p class="text-sm text-slate-400 mt-1 max-w-2xl">Pick 11 players from the real squads of a real upcoming match. For fun only: no money, no points and no predictions.</p></div>
+      <select id="tb-match" aria-label="Match" class="field w-full max-w-2xl"></select><div id="tb-body"></div>
+    </section>
+    <section data-page="trends" class="hidden space-y-8 pt-10">
+      <h1 class="h-section">Records and venues</h1>
+      <div class="bg-slate-900/90 rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-sm">
+        <h2 class="text-2xl font-bold font-display text-white mb-2">How sport has changed</h2>
+        <p class="text-xs text-slate-400 mb-6">Rounded figures from public records.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="analytics-trends-cards"></div>
+        <div class="mt-8 bg-slate-950 p-5 rounded-2xl border border-slate-800">
+          <div class="text-xs font-bold font-mono text-slate-400 mb-4">Men's 100 m world record, 1912 to today</div>
+          <div class="w-full h-72">
+            <canvas id="analytics-evolution-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/90 rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-sm">
+        <div class="flex items-center space-x-2 mb-2">
+          <h3 class="text-xl font-bold font-display text-white">Historic venues</h3>
+        </div>
+        <p class="text-xs text-slate-400 mb-6">Legendary grounds that bore witness to the greatest moments over the past 100+ years.</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="analytics-venues-container"></div>
+      </div>
+    </section>
+    <section data-page="about" class="hidden max-w-3xl space-y-5 text-slate-300 leading-relaxed pt-10">
+      <h1 class="h-section text-white">About and data sources</h1>
+      <p>World Sports is a non-profit information site. It is not connected to ESPN or to any league, team, federation or broadcaster. Names and logos belong to their owners.</p>
+      <h2 class="text-xl font-bold text-white">What is live</h2><p>Scores, fixtures, results, tables, squads and headlines come from ESPN's public web feeds and refresh about once a minute. Volleyball, handball, darts, snooker, table tennis, badminton and field hockey also use TheSportsDB, a community database that can be late, so those matches are never marked LIVE. A match is marked LIVE only when the feed says it is being played. If the feed is down, we say so and show no made-up scores.</p>
+      <h2 class="text-xl font-bold text-white">What is not live</h2><p>The sports guide, Olympics pages, historic matches, legends and records are reference data stored in this site. They have not all been independently re-checked, and may be out of date.</p>
+      <h2 class="text-xl font-bold text-white">Not covered yet</h2><p>We have not found a free live source for kabaddi. Coverage of badminton, field hockey, handball, snooker and table tennis is small, and some leagues in other sports are missing. Those pages link to the official sites instead.</p>
+      <h2 class="text-xl font-bold text-white">Watching matches</h2><p>This site does not stream video. Match pages list broadcasters when the feed supplies them.</p>
+      <h2 class="text-xl font-bold text-white">Privacy</h2><p>There are no accounts, adverts or tracking on this site. Scores, team badges and flags load from ESPN, TheSportsDB and flagcdn.com, so those services receive your IP address as with any website visit.</p>
+    </section>
+  </main>
+  <div id="match-modal" role="dialog" aria-modal="true" aria-label="Match details" class="modal hidden"><div id="match-modal-content" class="panel relative max-w-2xl w-full p-6 sm:p-8 my-8"></div></div>
+  <div id="sport-detail-modal" role="dialog" aria-modal="true" aria-label="Details" class="modal hidden"><div id="sport-detail-modal-container" class="max-w-4xl w-full flex justify-center my-8"></div></div>
+  <div id="archive-match-modal" role="dialog" aria-modal="true" aria-label="Historic match" class="modal hidden"><div id="archive-modal-content" class="panel max-w-3xl w-full p-6 sm:p-8 my-8"></div></div>
+  <div id="toast" role="status" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-100 text-slate-950 font-semibold text-sm px-5 py-3 rounded-xl shadow-2xl"></div>
+  <footer class="top"><div class="wrap py-12 flex flex-col md:flex-row gap-10 justify-between">
+    <div><a href="#/home" class="brand !text-2xl" aria-label="World Sports, home"><svg viewBox="0 0 512 512" aria-hidden="true" class="!w-16 !h-16"><use href="#ws-mark"/></svg><span>WORLD<br>SPORTS</span></a><p class="text-sm text-slate-300 mt-5 max-w-md">A non-profit site for real scores, fixtures and sports news. Not affiliated with any league, team or broadcaster.</p></div>
+    <nav aria-label="Footer" class="grid grid-cols-2 gap-x-12 gap-y-2.5 text-[.9375rem] font-semibold content-start"><a class="hover:underline" href="#/live">Live scores</a><a class="hover:underline" href="#/news">News</a><a class="hover:underline" href="#/olympics">Olympics</a><a class="hover:underline" href="#/archive">Historic matches</a><a class="hover:underline" href="#/legends">Legends</a><a class="hover:underline" href="#/fantasy">Team builder</a><a class="hover:underline" href="#/sports">100 sports</a><a class="hover:underline" href="#/about">About and sources</a></nav></div></footer>
+  <script src="vendor/icons.js"></script>
+  <script src="data/allSportsDirectory.js"></script>
+  <script src="data/sportsBackupDatabase.js"></script>
+  <script src="data/sportsData.js"></script>
+  <script src="data/playersData.js"></script>
+  <script src="js/feeds.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/sportsDirectoryEngine.js"></script>
+  <script src="js/olympicsHubEngine.js"></script>
+  <script src="js/archiveCenter.js"></script>
+  <script src="js/playerStats.js"></script>
+  <script src="js/teamBuilder.js"></script>
+  <script src="js/analyticsEngine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "world-sports",
+  "private": true,
+  "version": "3.0.0",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js",
+    "check:live": "node tools/check-live.js",
+    "build:css": "tailwindcss -c tailwind.config.cjs -i tools/tailwind.in.css -o public/tailwind.css --minify"
+  },
+  "devDependencies": { "tailwindcss": "^3.4.0" }
+}

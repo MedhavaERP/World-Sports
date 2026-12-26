@@ -1,0 +1,66 @@
+# World Sports rule book
+
+These rules apply to everyone who changes this site, people and AI tools alike. When the owner gives a new rule, add it here in the same change and note it in the log at the end. The first version from the original package is kept in `docs/original-package/`.
+
+## 1. Everything shown must be real
+1. Never write a match, score, team, player, statistic, headline, viewer count or video by hand to fill a space. No sample or demo data in the site.
+2. All matches, scores, tables, squads and news come from a feed through `public/js/feeds.js`. No other file may create them.
+3. A match is LIVE only when the feed says it is in progress. Breaks show their own label (Stumps, Lunch, Halftime).
+4. A match that has been "in progress" for impossibly long shows "Awaiting update", never LIVE.
+5. A feed known to be late (TheSportsDB) never shows LIVE.
+6. If a feed is down or empty, say so. Blank and honest is better than full and fake.
+7. No invented ratings, form, points, odds or predictions.
+8. Reference data stored in the site (history, legends, sports guide) must be labelled as such and carry a source link. Do not call it "verified" or "official" unless someone has checked it.
+
+## 2. Sources and permission
+1. Show the source of scores and news. News shows headline, short summary, photo credit and a link; never the full article.
+2. Free access is not permission. Record what each source allows in the table below before using it, and update it when terms change.
+3. Never get around logins, paywalls, blocks, bot checks or rate limits.
+4. The site is non-profit: no adverts, no betting links, no paid features. If that changes, get a licensed data provider first.
+5. State that the site is not connected to any league, team or broadcaster.
+
+| Source | Used for | Permission status |
+|---|---|---|
+| ESPN public web feeds (`site.api.espn.com`) | Scores, tables, squads, news, logos | No official public API and no written permission found. Can change or stop at any time. Ask ESPN before promoting the site widely. |
+| TheSportsDB (free key) | Volleyball, darts, handball, snooker, table tennis, badminton, field hockey | Community database with a free key. Terms not confirmed. One review says the free plan does not allow app-store apps: read their terms before making an app. |
+| flagcdn.com | Country flags | Check terms before heavy use. |
+| OpenLigaDB | Not used yet | Works. Reported to be under the Open Database License. Mostly German leagues. |
+| OpenF1, Jolpica F1 | Not used yet | Both work. Terms not checked. |
+| MLB Stats API | Not used yet | Works. Each answer points to MLB's own copyright terms. |
+| CricketData, football-data.org, Entity Sports, Sportradar | Not used | Need an account. The first two have free plans; the others are paid. |
+
+## 3. Watching matches
+1. Do not stream or embed match video, and never link to pirate streams.
+2. List a broadcaster only when the feed supplies it, with its country.
+
+## 4. Sports covered
+1. This is a world sports site, not a cricket site. Add sports and leagues whenever a real source exists.
+2. A sport without a source keeps its page, says that no source is connected, and links to the official body.
+
+## 5. Design
+1. Name: World Sports. Logo: the ball with a cut-out W (`public/icons/logo-mark.svg`). Do not stretch, recolour or outline it.
+2. Colours: night green `#04140f`, pitch green `#04291f`, ivory `#f8f7f1`, vermilion `#ff4b1f`. Vermilion is only for the logo, live matches, links and the main button.
+3. Fonts: Archivo for headings and scores, Instrument Sans for text. Fonts are stored in the site.
+4. The home banner uses the real colours of the two teams, darkened until white text is readable.
+5. No emoji in place of icons. Do not copy another site's name, logo or layout.
+6. Every button must do something. Remove a button that has no function.
+7. Every page must work at 390 px wide, by keyboard, and with readable contrast (WCAG AA).
+
+## 6. Code and safety
+1. The site is plain HTML, CSS and JavaScript in `public/` and runs without a build. Run `npm run build:css` only after using new Tailwind classes.
+2. One failing module or source must not stop the others.
+3. Escape all feed text with `esc()` and pass all feed links through `safeUrl()`.
+4. The server may serve only files inside `public/`.
+5. No secret keys in `public/` or in Git.
+6. Scores and news are never stored for offline use, so an old score cannot look live.
+
+## 7. Before every publish
+- [ ] `npm test` passes
+- [ ] `npm run check:live` shows every source answering
+- [ ] Opened on a real phone and a real computer; LIVE matches compared with another site
+- [ ] Search, menu, match window and each changed page tried by hand
+- [ ] Checked on a Firebase preview link before the live link
+- [ ] The owner has said "go"
+
+## Change log
+- 27 Dec 2026: rebuilt with live feeds only. Removed fake live matches, sample fantasy data, invented player ratings, placeholder videos and unrelated photos. New name, logo and design. Added the source permission table.
