@@ -6,17 +6,17 @@
   <title>Live scores and sports news | World Sports</title>
   <meta name="description" content="Real live scores, fixtures, results, tables and news for cricket, football, basketball, tennis and more, with the source shown.">
   <meta property="og:title" content="World Sports"><meta property="og:description" content="Real live scores, fixtures, results and sports news."><meta property="og:type" content="website">
-  <meta name="theme-color" content="#04291f">
+  <meta name="theme-color" content="#0a1a3c">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.webmanifest">
-  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="tailwind.css"><link rel="stylesheet" href="styles.css">
 </head>
 <body class="min-h-screen flex flex-col">
-  <svg width="0" height="0" class="absolute" aria-hidden="true"><defs><mask id="ws-cut"><rect width="512" height="512" fill="#fff"/><path d="M52 60 L172 440 L256 214 L340 440 L460 60" fill="none" stroke="#000" stroke-width="46" stroke-miterlimit="8"/></mask><symbol id="ws-mark" viewBox="0 0 512 512"><circle cx="256" cy="256" r="240" fill="#ff4b1f" mask="url(#ws-cut)"/></symbol></defs></svg>
-  <a href="#main" onclick="event.preventDefault();document.getElementById('main').focus()" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-3 focus:bg-cyan-400 focus:text-slate-950">Skip to content</a>
+  <svg width="0" height="0" class="absolute" aria-hidden="true"><defs><clipPath id="wsc"><circle cx="100" cy="100" r="90"/></clipPath><mask id="wsm"><rect width="200" height="200" fill="#fff"/><g transform="rotate(24 100 100)" stroke="#000" stroke-width="7.5" fill="none"><path d="M100 2A74 98 0 0 0 100 198"/><path d="M100 2A26 98 0 0 0 100 198"/><path d="M-10 74Q100 104 210 74"/><path d="M-10 128Q100 158 210 128"/><path d="M100 2A74 98 0 0 1 100 198A22 98 0 0 0 100 2Z" fill="#000"/></g></mask><mask id="wsr"><rect width="200" height="200" fill="#fff"/><path transform="rotate(24 100 100)" d="M100 2A74 98 0 0 1 100 198A22 98 0 0 0 100 2Z" fill="none" stroke="#000" stroke-width="7.5"/></mask><symbol id="ws-mark" viewBox="8 8 184 184"><circle cx="100" cy="100" r="90" fill="currentColor" mask="url(#wsm)"/><g clip-path="url(#wsc)"><g mask="url(#wsr)"><path transform="rotate(24 100 100)" d="M100 2A74 98 0 0 1 100 198A22 98 0 0 0 100 2Z" fill="#e2062c"/></g></g></symbol></defs></svg>
+  <a href="#main" onclick="event.preventDefault();document.getElementById('main').focus()" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-3 focus:bg-snow focus:text-white">Skip to content</a>
   <header class="top sticky top-0 z-40">
     <div class="wrap h-[4.25rem] flex items-center gap-5">
-      <a href="#/home" class="brand" aria-label="World Sports, home"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#ws-mark"/></svg><span>WORLD<br>SPORTS</span></a>
+      <a href="#/home" class="brand" aria-label="World Sports, home"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#ws-mark"/></svg><span>world<br>sports</span></a>
       <nav aria-label="Main" class="hidden xl:flex items-center"><a data-nav href="#/home" class="nav-link">Home</a><a data-nav href="#/live" class="nav-link">Live scores</a><a data-nav href="#/news" class="nav-link">News</a><a data-nav href="#/sport/cricket" class="nav-link">Cricket</a><a data-nav href="#/sport/football" class="nav-link">Football</a><a data-nav href="#/sport/basketball" class="nav-link">Basketball</a><a data-nav href="#/sport/tennis" class="nav-link">Tennis</a><a data-nav href="#/sports" class="nav-link">All sports</a></nav>
       <div class="relative flex-1 max-w-xs ml-auto">
         <input type="search" id="global-search-input" role="combobox" aria-expanded="false" aria-controls="live-search-dropdown" aria-label="Search sports, teams and players" autocomplete="off" placeholder="Search" class="field w-full pr-9">
@@ -25,24 +25,27 @@
       </div>
       <button id="menu-btn" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menu" class="arrow flex-shrink-0">☰</button>
     </div>
-    <nav id="mobile-menu" aria-label="All pages" class="hidden top border-t border-slate-700 max-h-[75vh] overflow-y-auto"><div class="wrap py-4 grid grid-cols-2 sm:grid-cols-4 gap-x-6"><a data-nav href="#/home" class="menu-link">Home</a><a data-nav href="#/live" class="menu-link">Live scores</a><a data-nav href="#/news" class="menu-link">News</a><a data-nav href="#/sport/cricket" class="menu-link">Cricket</a><a data-nav href="#/sport/football" class="menu-link">Football</a><a data-nav href="#/sport/basketball" class="menu-link">Basketball</a><a data-nav href="#/sport/tennis" class="menu-link">Tennis</a><a data-nav href="#/sports" class="menu-link">All sports</a><a data-nav href="#/sport/f1" class="menu-link">Formula 1</a><a data-nav href="#/sport/kabaddi" class="menu-link">Kabaddi</a><a data-nav href="#/sport/hockey" class="menu-link">Field hockey</a><a data-nav href="#/olympics" class="menu-link">Olympics</a><a data-nav href="#/archive" class="menu-link">Historic matches</a><a data-nav href="#/legends" class="menu-link">Legends</a><a data-nav href="#/fantasy" class="menu-link">Team builder</a><a data-nav href="#/trends" class="menu-link">Records and venues</a><a data-nav href="#/about" class="menu-link">About and sources</a></div></nav>
+    <nav id="mobile-menu" aria-label="All pages" class="hidden top max-h-[75vh] overflow-y-auto"><div class="wrap py-4 grid grid-cols-2 sm:grid-cols-4 gap-x-6"><a data-nav href="#/home" class="menu-link">Home</a><a data-nav href="#/live" class="menu-link">Live scores</a><a data-nav href="#/news" class="menu-link">News</a><a data-nav href="#/sport/cricket" class="menu-link">Cricket</a><a data-nav href="#/sport/football" class="menu-link">Football</a><a data-nav href="#/sport/basketball" class="menu-link">Basketball</a><a data-nav href="#/sport/tennis" class="menu-link">Tennis</a><a data-nav href="#/sports" class="menu-link">All sports</a><a data-nav href="#/sport/f1" class="menu-link">Formula 1</a><a data-nav href="#/sport/kabaddi" class="menu-link">Kabaddi</a><a data-nav href="#/sport/hockey" class="menu-link">Field hockey</a><a data-nav href="#/olympics" class="menu-link">Olympics</a><a data-nav href="#/archive" class="menu-link">Historic matches</a><a data-nav href="#/legends" class="menu-link">Legends</a><a data-nav href="#/fantasy" class="menu-link">Team builder</a><a data-nav href="#/trends" class="menu-link">Records and venues</a><a data-nav href="#/about" class="menu-link">About and sources</a></div></nav>
   </header>
   <div id="rail" class="rail no-scrollbar" role="region" aria-label="Score ticker"></div>
   <main id="main" tabindex="-1" class="wrap flex-1 pb-20 outline-none">
     <section data-page="home">
       <h1 class="sr-only">World Sports: live scores and sports news</h1>
-      <div id="hero" class="hero first bleed"></div>
-      <div class="py-12 sm:py-16">
-        <div class="flex items-end justify-between gap-3 flex-wrap mb-6"><h2 class="h-section">Matches</h2><a href="#/live" class="more">All matches</a></div>
+      <div class="grid lg:grid-cols-12 gap-6 py-7">
+        <div id="hero" class="hero first lg:col-span-8"></div>
+        <div id="home-top" class="lg:col-span-4"></div>
+      </div>
+      <div class="mist bleed"><div class="wrap py-11 sm:py-14">
+        <div class="flex items-end justify-between gap-3 flex-wrap mb-5"><h2 class="h-section">Matches</h2><a href="#/live" class="more">All matches</a></div>
         <div class="flex flex-wrap gap-x-6 gap-y-3 mb-5"><div id="home-status" class="flex gap-2 overflow-x-auto no-scrollbar"></div><div id="home-sports" class="flex gap-2 overflow-x-auto no-scrollbar min-w-0"></div></div>
         <div id="home-strip" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
         <p id="home-updated" class="text-sm text-slate-400 mt-4"></p>
-      </div>
-      <div class="paper bleed"><div class="wrap py-12 sm:py-16">
-        <div class="flex items-end justify-between gap-3 mb-7"><h2 class="h-section">Latest news</h2><a href="#/news" class="more">All news</a></div>
-        <div id="home-news" class="grid lg:grid-cols-12 gap-x-8 gap-y-10"></div>
       </div></div>
-      <div class="py-12 sm:py-16"><h2 class="h-section mb-5">Every sport</h2><div id="home-categories" class="index grid sm:grid-cols-2 lg:grid-cols-3 gap-x-12"></div></div>
+      <div class="py-11 sm:py-14">
+        <div class="flex items-end justify-between gap-3 mb-6"><h2 class="h-section">Latest news</h2><a href="#/news" class="more">All news</a></div>
+        <div id="home-news" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-9"></div>
+      </div>
+      <div class="pb-6"><h2 class="h-section mb-4">Every sport</h2><div id="home-categories" class="index grid sm:grid-cols-2 lg:grid-cols-4 gap-x-10"></div></div>
     </section>
     <section data-page="live" class="hidden space-y-5 pt-10">
       <div><h1 class="h-section">Live scores</h1><p id="live-updated" class="text-xs text-slate-500 mt-1"></p></div>
@@ -246,10 +249,10 @@
   <div id="match-modal" role="dialog" aria-modal="true" aria-label="Match details" class="modal hidden"><div id="match-modal-content" class="panel relative max-w-2xl w-full p-6 sm:p-8 my-8"></div></div>
   <div id="sport-detail-modal" role="dialog" aria-modal="true" aria-label="Details" class="modal hidden"><div id="sport-detail-modal-container" class="max-w-4xl w-full flex justify-center my-8"></div></div>
   <div id="archive-match-modal" role="dialog" aria-modal="true" aria-label="Historic match" class="modal hidden"><div id="archive-modal-content" class="panel max-w-3xl w-full p-6 sm:p-8 my-8"></div></div>
-  <div id="toast" role="status" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-100 text-slate-950 font-semibold text-sm px-5 py-3 rounded-xl shadow-2xl"></div>
+  <div id="toast" role="status" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-100 text-snow font-semibold text-sm px-5 py-3 rounded-xl shadow-2xl"></div>
   <footer class="top"><div class="wrap py-12 flex flex-col md:flex-row gap-10 justify-between">
-    <div><a href="#/home" class="brand !text-2xl" aria-label="World Sports, home"><svg viewBox="0 0 512 512" aria-hidden="true" class="!w-16 !h-16"><use href="#ws-mark"/></svg><span>WORLD<br>SPORTS</span></a><p class="text-sm text-slate-300 mt-5 max-w-md">A non-profit site for real scores, fixtures and sports news. Not affiliated with any league, team or broadcaster.</p></div>
-    <nav aria-label="Footer" class="grid grid-cols-2 gap-x-12 gap-y-2.5 text-[.9375rem] font-semibold content-start"><a class="hover:underline" href="#/live">Live scores</a><a class="hover:underline" href="#/news">News</a><a class="hover:underline" href="#/olympics">Olympics</a><a class="hover:underline" href="#/archive">Historic matches</a><a class="hover:underline" href="#/legends">Legends</a><a class="hover:underline" href="#/fantasy">Team builder</a><a class="hover:underline" href="#/sports">100 sports</a><a class="hover:underline" href="#/about">About and sources</a></nav></div></footer>
+    <div><a href="#/home" class="brand brand-lg" aria-label="World Sports, home"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#ws-mark"/></svg><span>world<br>sports</span></a><p class="text-sm text-[#cdd6e8] mt-5 max-w-md">A non-profit site for real scores, fixtures and sports news. Not affiliated with any league, team or broadcaster.</p></div>
+    <nav aria-label="Footer" class="grid grid-cols-2 gap-x-12 gap-y-2.5 text-[.9375rem] font-semibold content-start"><a class="foot-link" href="#/live">Live scores</a><a class="foot-link" href="#/news">News</a><a class="foot-link" href="#/olympics">Olympics</a><a class="foot-link" href="#/archive">Historic matches</a><a class="foot-link" href="#/legends">Legends</a><a class="foot-link" href="#/fantasy">Team builder</a><a class="foot-link" href="#/sports">100 sports</a><a class="foot-link" href="#/about">About and sources</a></nav></div></footer>
   <script src="vendor/icons.js"></script>
   <script src="data/allSportsDirectory.js"></script>
   <script src="data/sportsBackupDatabase.js"></script>

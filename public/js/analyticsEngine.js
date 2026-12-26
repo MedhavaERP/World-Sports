@@ -132,10 +132,10 @@ window.AnalyticsEngine = {
       if (this.loading) return; this.loading = true;
       const s = document.createElement("script"); s.src = "vendor/chart.min.js"; s.onload = () => this.initTrendsChart(); document.head.appendChild(s); return;
     }
-    const ink = { color: "#9fb1a6" }, grid = { color: "rgba(255,255,255,0.06)" };
+    const ink = { color: "#525f78" }, grid = { color: "#e6eaf1" };
     this.trendsChart = new Chart(canvas, {
       type: "line",
-      data: { datasets: [{ label: "Men's 100 m world record (seconds)", data: this.RECORDS.map(([x, y]) => ({ x, y })), borderColor: "#ff4b1f", backgroundColor: "#ff4b1f", stepped: true, borderWidth: 2, pointRadius: 3 }] },
+      data: { datasets: [{ label: "Men's 100 m world record (seconds)", data: this.RECORDS.map(([x, y]) => ({ x, y })), borderColor: "#e2062c", backgroundColor: "#e2062c", stepped: true, borderWidth: 2, pointRadius: 3 }] },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { title: i => String(i[0].parsed.x), label: i => `${i.parsed.y} s` } } },
         scales: { x: { type: "linear", min: 1910, max: 2026, ticks: { ...ink, callback: v => String(v) }, grid }, y: { ticks: { ...ink, callback: v => `${v.toFixed(1)} s` }, grid } } }
     });

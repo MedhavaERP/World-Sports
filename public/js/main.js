@@ -57,7 +57,7 @@
   const logo = (t, cls = "w-7 h-7") => t.logo
     ? `<img src="${esc(t.logo)}" alt="" loading="lazy" class="${cls} object-contain flex-shrink-0" data-fallback="${esc(initials(t))}">`
     : `<span class="mono-mark ${cls} text-[11px]" aria-hidden="true">${esc(initials(t))}</span>`;
-  const MARK = `<svg viewBox="0 0 512 512" aria-hidden="true"><use href="#ws-mark"/></svg>`;
+  const MARK = `<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#ws-mark"/></svg>`;
   // Team colours come from the feed. They are darkened until white text is readable on them (contrast 5:1).
   function shade(c, base) {
     if (!c) return base;
@@ -103,19 +103,19 @@
     const box = $("hero"); if (!box) return;
     const list = heroMatches();
     if (!list.length) {
-      box.innerHTML = `<div class="wrap m-auto py-16"><p class="h-section">${S.scores ? "No live or upcoming matches in the feed" : S.error ? "Scores are not available right now" : "Loading today’s matches…"}</p><p class="text-slate-300 mt-4">Only matches confirmed by the score feed appear here.</p></div>`;
+      box.innerHTML = `<div class="in m-auto py-16"><p class="h-section">${S.scores ? "No live or upcoming matches in the feed" : S.error ? "Scores are not available right now" : "Loading today’s matches…"}</p><p class="mt-4">Only matches confirmed by the score feed appear here.</p></div>`;
       return;
     }
     S.slide = (S.slide + list.length) % list.length;
     const m = list[S.slide], [h, a] = m.teams;
-    const ca = shade(h.color, "rgb(6,64,47)"); let cb = shade(a.color, "rgb(12,42,32)"); if (!far(ca, cb)) cb = "rgb(16,24,21)";
+    const ca = shade(h.color, "rgb(10,26,60)"); let cb = shade(a.color, "rgb(30,58,112)"); if (!far(ca, cb)) cb = "rgb(20,28,48)";
     box.style.setProperty("--a", ca); box.style.setProperty("--b", cb);
     const side = (t, r) => { const [, main, rest] = t.score.match(/^(\S+)\s*(.*)$/) || [0, "", ""]; return `<div class="side ${r}">${logo(t, "crest")}<p class="team">${esc(t.name)}</p>${m.state === "pre" ? "" : `<p class="big ${main.length > 3 ? "long" : ""}">${esc(main || "–")}</p>${rest ? `<p class="font-semibold">${esc(rest)}</p>` : ""}`}</div>`; };
     box.innerHTML = `${h.logo ? `<img class="ghost l" src="${esc(h.logo)}" alt="" onerror="this.remove()">` : ""}${a.logo ? `<img class="ghost r" src="${esc(a.logo)}" alt="" onerror="this.remove()">` : ""}
-      <div class="wrap pt-7 flex items-center gap-3 flex-wrap"><span class="${tones[m.tone]} !text-sm">${esc(nice(m.badge))}</span><p class="font-semibold">${esc(m.league)}</p></div>
-      <div class="wrap grid grid-cols-2 gap-6 my-auto py-8">${side(h, "")}${side(a, "r")}</div>
-      <div class="wrap pb-6 flex items-end justify-between gap-5 flex-wrap"><p class="font-medium max-w-xl">${esc(m.state === "pre" ? whenOf(m) : m.detail)}${m.venue ? `<br><span class="opacity-80">${esc(m.venue)}</span>` : ""}</p><button data-act="match" data-id="${esc(m.id)}" class="btn">Match details</button></div>
-      ${list.length > 1 ? `<div class="wrap"><div class="hero-tabs no-scrollbar">${list.map((x, i) => `<button data-act="slide-to" data-n="${i}" aria-pressed="${i === S.slide}">${esc(HUBS[x.hub].name)}<br><span class="opacity-80 font-normal">${esc(x.teams.map(t => t.short && t.short.length < 14 ? t.short : t.name).join(" v "))}</span></button>`).join("")}</div></div>` : ""}`;
+      <div class="in pt-6 flex items-center gap-3 flex-wrap"><span class="${tones[m.tone]} !text-sm">${esc(nice(m.badge))}</span><p class="font-semibold">${esc(m.league)}</p></div>
+      <div class="in grid grid-cols-2 gap-6 my-auto py-7">${side(h, "")}${side(a, "r")}</div>
+      <div class="in pb-6 flex items-end justify-between gap-5 flex-wrap"><p class="font-medium max-w-xl">${esc(m.state === "pre" ? whenOf(m) : m.detail)}${m.venue ? `<br><span class="opacity-80">${esc(m.venue)}</span>` : ""}</p><button data-act="match" data-id="${esc(m.id)}" class="btn">Match details</button></div>
+      ${list.length > 1 ? `<div class="hero-tabs no-scrollbar">${list.map((x, i) => `<button data-act="slide-to" data-n="${i}" aria-pressed="${i === S.slide}">${esc(HUBS[x.hub].name)}<br><span class="opacity-80 font-normal">${esc(x.teams.map(t => t.short && t.short.length < 14 ? t.short : t.name).join(" v "))}</span></button>`).join("")}</div>` : ""}`;
     if (!S.heroShown) { S.heroShown = true; setTimeout(() => box.classList.remove("first"), 900); }
   }
 
@@ -154,13 +154,12 @@
   }
   const newsMsg = () => S.newsError ? empty("News could not be loaded right now", `<button data-act="retry-news" class="text-cyan-400 underline">Try again</button>`) : S.news ? empty("No news in this list right now") : `<div class="panel h-44 animate-pulse"></div>`;
   function renderHomeNews() {
-    const list = mixedNews(11), box = $("home-news");
-    if (!list.length) { box.innerHTML = `<p class="lg:col-span-12">${S.newsError ? "News could not be loaded right now." : "Loading news…"}</p>`; return; }
+    const list = mixedNews(15), box = $("home-news");
+    if (!list.length) { const t = `<p class="text-slate-400">${S.newsError ? "News could not be loaded right now." : "Loading news…"}</p>`; $("home-top").innerHTML = t; box.innerHTML = t; return; }
     // Lead with a story that has a picture.
-    const i = Math.max(0, list.findIndex(a => a.image && a.hub !== "cricket")); const lead = list.splice(i, 1)[0];
-    box.innerHTML = newsCard(lead, { cls: "lg:col-span-7", size: "text-3xl sm:text-5xl font-display !leading-[1.02]", summary: true }) +
-      `<div class="lg:col-span-5 divide-y divide-[#0b1f18]/15 border-y border-[#0b1f18]/15 self-start">${list.slice(3, 9).map(a => newsCard(a, { text: true, cls: "py-3.5" })).join("")}</div>` +
-      `<div class="lg:col-span-12 grid sm:grid-cols-3 gap-8">${list.slice(0, 3).map(a => newsCard(a, { size: "text-xl" })).join("")}</div>`;
+    const lead = list.splice(Math.max(0, list.findIndex(a => a.image && a.hub !== "cricket")), 1)[0];
+    $("home-top").innerHTML = newsCard(lead, { size: "lead text-2xl" }) + `<div class="mt-5 border-t border-slate-700 divide-y divide-slate-700">${list.slice(0, 2).map(a => newsCard(a, { text: true, cls: "py-3" })).join("")}</div>`;
+    box.innerHTML = list.slice(2, 10).map(a => newsCard(a, { size: "text-base" })).join("");
   }
   function renderCategories() {
     const list = current();

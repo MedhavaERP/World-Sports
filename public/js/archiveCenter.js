@@ -179,7 +179,7 @@ window.ArchiveCenter = {
                   <span>Read the report</span>
                 </button>
                 <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(match.event + ' ' + match.teams.team1.name + ' ' + match.teams.team2.name)}" target="_blank" rel="noopener noreferrer"
-                  class="px-3 py-2 rounded-xl text-xs font-semibold bg-red-600/20 hover:bg-red-600 text-red-300 hover:text-white border border-red-500/30 transition-all flex items-center justify-center space-x-1" title="Search YouTube for this match">
+                  class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-red-950 text-red-300 border border-red-500 transition-all flex items-center justify-center space-x-1" title="Search YouTube for this match">
                   <i data-lucide="play" class="w-3.5 h-3.5"></i>
                   <span>Find video</span>
                 </a>
