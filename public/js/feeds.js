@@ -66,6 +66,8 @@
     const w = words.toLowerCase();
     if (/postpon/.test(w)) return { state: "post", live: false, tone: "off", badge: "POSTPONED" };
     if (/cancel|abandon|forfeit/.test(w)) return { state: "post", live: false, tone: "off", badge: /cancel/.test(w) ? "CANCELLED" : /abandon/.test(w) ? "ABANDONED" : "FORFEIT" };
+    // Some feeds open a match early. It is not live until it has really started.
+    if (state === "in" && (start > now || /(scheduled|yet|due) to (begin|start)|start delayed|not started/.test(w))) state = "pre";
     if (state === "pre") {
       return now - start > 6 * HOUR
         ? { state: "unknown", live: false, tone: "off", badge: "AWAITING UPDATE" }
@@ -95,7 +97,8 @@
 
   function makeMatch(m, now) {
     const start = Date.parse(m.start) || 0;
-    const b = badgeFor(m.state, `${m.typeName} ${m.summary}`, start, Date.parse(m.end) || 0, m.hub, now);
+    const b = badgeFor(m.state, `${m.typeName} ${m.summary} ${/(scheduled|yet|due) to (begin|start)|not started/i.test(m.detail) ? m.detail : ""}`, start, Date.parse(m.end) || 0, m.hub, now);
+    if (b.state === "pre") m.teams.forEach(x => { x.score = ""; });
     return {
       id: `${m.hub}-${m.id}`, hub: m.hub, league: text(m.league), leagueId: text(m.leagueId), title: text(m.title), name: m.teams.length === 2 && m.teams[0].name && m.teams[1].name ? `${m.teams[0].name} vs ${m.teams[1].name}` : text(m.name), eventId: text(m.eventId),
       state: b.state, live: b.live, tone: b.tone, badge: b.badge, detail: text(m.detail), start: start ? new Date(start).toISOString() : "",

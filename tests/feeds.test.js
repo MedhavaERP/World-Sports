@@ -63,3 +63,9 @@ test("world news keeps the publisher and drops unsafe links and repeats", () => 
   const r = F.parseWorldNews({ articles: [a("Kabaddi final today", "https://x.com/1"), a("Kabaddi final today", "https://x.com/2"), a("Kabaddi", "javascript:1"), a("Other", "https://x.com/3")] }, ["kabaddi"]);
   assert.equal(r.length, 1); assert.equal(r[0].source, "x.com"); assert.equal(r[0].date, "2026-12-26T10:15:00Z");
 });
+
+test("a match the feed opened early is Upcoming, not LIVE", () => {
+  const m = one({ fullStatus: { longSummary: "Match scheduled to begin at 12:00 local time (23:00 GMT)", type: { description: "In Progress" } } });
+  assert.equal(m.badge, "UPCOMING"); assert.equal(m.live, false); assert.equal(m.teams[0].score, "");
+  assert.equal(one({ date: new Date(at(1)).toISOString() }).live, false);
+});

@@ -34,7 +34,7 @@
   const SRC = Object.fromEntries((window.SPORT_SOURCES || []).map(x => [x.id, x]));
   const RANKED = (window.ALL_SPORTS_DIRECTORY || []).map(d => {
     const id = SHORT[d.id] || d.id.replace("sport-", ""), old = HUBS[id] || {}, wiki = SRC[d.id] || { main: d.name, rank: [], best: [] };
-    HUBS[id] = { ...old, name: old.name || d.name, rank: d.rank, body: d.body, category: d.category, olympic: d.olympic, wiki, links: old.links || [[d.body.split("(")[0].trim(), d.url]].concat(d.olympicUrl ? [["Olympics", d.olympicUrl]] : []), word: old.name || wiki.main.replace(/\s*\(.*\)/, "") };
+    HUBS[id] = { ...old, name: old.name || d.name.replace(/ \(.*\)$/, ""), rank: d.rank, body: d.body, category: d.category, olympic: d.olympic, wiki, links: old.links || [[d.body.split("(")[0].trim(), d.url]].concat(d.olympicUrl ? [["Olympics", d.olympicUrl]] : []), word: old.name || wiki.main.replace(/\s*\(.*\)/, "") };
     return id;
   });
   let localNames = {};
@@ -101,7 +101,7 @@
   function renderRail() {
     const list = current().filter(m => m.teams.length === 2).slice(0, 30);
     const short = t => t.short && t.short.length <= 4 ? t.short : t.name;
-    $("rail").innerHTML = list.length ? list.map(m => `<button data-act="match" data-id="${esc(m.id)}"><span class="s block ${m.tone === "live" ? "on" : ""}">${esc(m.tone === "live" ? m.detail || t("live") : m.state === "pre" ? (m.timeTBD ? dayOf(m) : new Date(m.start).toLocaleString(I18n.locale(), { weekday: "short", hour: "2-digit", minute: "2-digit" })) : nice(m.badge))}</span>${m.teams.map(t => `<span class="r"><span class="truncate">${esc(short(t))}</span><span>${esc(t.score.split(" ")[0])}</span></span>`).join("")}</button>`).join("")
+    $("rail").innerHTML = list.length ? list.map(m => `<button data-act="match" data-id="${esc(m.id)}"><span class="s block ${m.tone === "live" ? "on" : ""}">${esc(m.tone === "live" ? (m.hub === "cricket" ? t("live") : m.detail || t("live")) : m.state === "pre" ? (m.timeTBD ? dayOf(m) : new Date(m.start).toLocaleString(I18n.locale(), { weekday: "short", hour: "2-digit", minute: "2-digit" })) : nice(m.badge))}</span>${m.teams.map(t => `<span class="r"><span class="truncate">${esc(short(t))}</span><span>${esc(t.score.split(" ")[0])}</span></span>`).join("")}</button>`).join("")
       : `<p class="px-5 self-center text-sm text-slate-400">${S.scores ? t("noMatches") : S.error ? t("notAvailable") : t("loading")}</p>`;
   }
 
