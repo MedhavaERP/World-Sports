@@ -2,6 +2,15 @@
 
 These rules apply to everyone who changes this site, people and AI tools alike. When the owner gives a new rule, add it here in the same change and note it in the log at the end. The first version from the original package is kept in `docs/original-package/`.
 
+## 0. How to work with the owner (every chat, every request)
+1. Listen first. Read the whole request before doing anything.
+2. Explain back, in simple words, what you understood.
+3. Ask questions about anything that is not clear. Do not guess.
+4. Share the plan and wait. Change the site only after the owner says "go ahead".
+5. After "go ahead", scan the whole site, find every mistake, fix it, and check it again.
+6. Report only when the work is completely done, and say honestly what is not.
+7. Reply in simple Hinglish when the owner writes in Hinglish, and share screenshots.
+
 ## 1. Everything shown must be real
 1. Never write a match, score, team, player, statistic, headline, viewer count or video by hand to fill a space. No sample or demo data in the site.
 2. All matches, scores, tables, squads and news come from a feed through `public/js/feeds.js`. No other file may create them.
@@ -64,3 +73,4 @@ These rules apply to everyone who changes this site, people and AI tools alike. 
 
 ## Change log
 - 27 Dec 2026: rebuilt with live feeds only. Removed fake live matches, sample fantasy data, invented player ratings, placeholder videos and unrelated photos. New name, logo and design. Added the source permission table.
+- 27 Dec 2026: added section 0 (understand, explain, ask, wait for "go ahead", then act). The owner does not like the green and orange colours; a new colour direction is being agreed.
