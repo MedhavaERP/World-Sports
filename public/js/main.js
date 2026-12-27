@@ -256,7 +256,7 @@
   const wikiTables = (title, want) => async () => {
     const d = await W.tables(title, want), link = d ? d.url : W.pageUrl(title);
     if (!d || !d.tables.length) return `<p class="text-sm">${t("noTable")}</p>${wikiCredit(link, d ? d.title : title)}`;
-    return d.tables.slice(0, want === "rank" ? 5 : 3).map(x => `${x.caption ? `<h3 class="font-bold text-white mt-5 mb-2">${esc(x.caption)}</h3>` : ""}${longTable(x.head, x.rows)}`).join("") + wikiCredit(d.url, d.title);
+    return d.tables.slice(0, want === "rank" ? 5 : 3).map(x => `${x.caption && x.caption !== title && x.caption !== d.title ? `<h3 class="font-bold text-white mt-5 mb-2">${esc(x.caption)}</h3>` : ""}${longTable(x.head, x.rows)}`).join("") + wikiCredit(d.url, d.title);
   };
   const longTable = (head, rows, n = 25) => rows.length <= n + 5 ? tableHtml(head, rows) : `${tableHtml(head, rows.slice(0, n))}<details class="mt-2"><summary class="cursor-pointer text-cyan-400 font-semibold text-sm py-2">${t("showMore")} (${rows.length - n})</summary>${tableHtml(head, rows.slice(n, 400))}</details>`;
 

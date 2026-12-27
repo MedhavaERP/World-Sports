@@ -66,7 +66,11 @@
       // Yearly lists: newest first.
       const yc = cols.findIndex((c, i) => /year|season|edition|date/i.test(c.h) && rows.filter(r => /\b(18|19|20)\d\d/.test(r[i])).length > rows.length * 0.8);
       if (want === "best" && yc >= 0) { const y = r => +((r[yc].match(/\b(18|19|20)\d\d/) || [])[0] || 0); if (y(rows[0]) < y(rows[rows.length - 1])) rows.reverse(); }
-      let el = t, cap = text(t.caption) || (hy > 0 && new Set(grid[0]).size === 1 ? grid[0][0] : ""); while (!cap && el) { el = el.previousElementSibling || el.parentElement; if (!el || el === doc.body) break; if (/^H[2-5]$/.test(el.tagName)) cap = text(el); else if (el.querySelector) { const hs = el.classList.contains("mw-heading") && el.querySelector("h2,h3,h4"); if (hs) cap = text(hs); } }
+      // Title: the table's own caption or its first one-cell rows, plus the nearest heading above it.
+      const own = text(t.caption) || grid.slice(0, hy).map(r => [...new Set(r.filter(Boolean))]).filter(r => r.length === 1 && r[0].length > 3).map(r => r[0]).join(", ");
+      let el = t, above = "";
+      while (!above && el && el !== doc.body) { el = el.previousElementSibling || el.parentElement; if (!el) break; if (/^H[2-5]$/.test(el.tagName)) above = text(el); else if (el.classList.contains("mw-heading")) above = text(el.querySelector("h2,h3,h4,h5")); }
+      const cap = own && above && !own.toLowerCase().includes(above.toLowerCase()) ? `${above}: ${own}` : own || above;
       out.push({ caption: cap.slice(0, 110), head: cols.map(c => c.h.slice(0, 40)), rows });
     }
     const all = out.map(t => ({ t, s: score(t, want) })).sort((a, b) => b.s - a.s);
@@ -86,7 +90,7 @@
       if (/histor|former|previous|year-end|by year|amateur|longest|number one|no\. ?1|leaders|all-time|highest|weeks|summary|timeline/.test(`${cap} ${h.join(" ")}`)) s -= 12;
       if (has(/^(start|end|from|until|years?|season|date reached)$/)) s -= 8;
     } else if (/champion|winner|final|medal|record|titles|results|gold/.test(`${cap} ${h.join(" ")}`)) s += 6;
-    if (/criteria|method|formula|multiplier|format|broadcast|qualification|sponsor|weight(ing|s)|zone|importance|calculat|distribution|victory margin/.test(`${cap} ${h.join(" ")}`)) s -= 9;
+    if (/criteria|method|formula|multiplier|format|broadcast|qualification|sponsor|weight(ing|s)|zone|importance|calculat|distribution|victory margin|example|before the series|policy|prize money/.test(`${cap} ${h.join(" ")}`)) s -= want === "rank" ? 40 : 9;
     return s;
   }
   async function tables(title, want) {
