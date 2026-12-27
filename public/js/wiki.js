@@ -48,20 +48,24 @@
   }
 
   // Reads plain text out of an article's data tables. No outside HTML ever reaches our page.
-  function readTables(html, want, max = 4) {
+  function readTables(html, want, max = 5) {
     const doc = new DOMParser().parseFromString(html, "text/html"), out = [];
-    doc.querySelectorAll("style,script,sup.reference,.mw-editsection,.noprint,.sortkey,[style*='display:none']").forEach(e => e.remove());
+    doc.querySelectorAll("style,script,sup.reference,.mw-editsection,.noprint,.sortkey,[style*='display:none'],[style*='display: none'],[style*='visibility:hidden'],[style*='visibility: hidden'],.sortkey").forEach(e => e.remove());
     for (const t of doc.querySelectorAll("table")) {
       if (t.closest(".navbox,.sidebar,.metadata,.ambox") || t.parentElement.closest("table") && !t.classList.contains("wikitable")) continue;
       if (!t.classList.contains("wikitable") && !t.classList.contains("sortable")) continue;
       const grid = [], head = [];
       [...t.rows].forEach((tr, y) => { grid[y] = grid[y] || []; let x = 0;
-        [...tr.cells].forEach(c => { while (grid[y][x] !== undefined) x++; const w = Math.min(c.colSpan || 1, 12), h = Math.min(c.rowSpan || 1, t.rows.length - y), v = text(c).slice(0, 90); for (let j = 0; j < h; j++) { grid[y + j] = grid[y + j] || []; for (let i = 0; i < w; i++) grid[y + j][x + i] = i && w > 1 && !tr.querySelector("td") ? v : i ? "" : v; } x += w; });
+        [...tr.cells].forEach(c => { while (grid[y][x] !== undefined) x++; const w = Math.min(c.colSpan || 1, 12), h = Math.min(c.rowSpan || 1, t.rows.length - y), v = text(c).replace(/(\d{4}) ?Details$/, "$1").slice(0, 90); for (let j = 0; j < h; j++) { grid[y + j] = grid[y + j] || []; for (let i = 0; i < w; i++) grid[y + j][x + i] = i && w > 1 && !tr.querySelector("td") ? v : i ? "" : v; } x += w; });
         if (!tr.querySelector("td")) head.push(y); });
       const hy = head.filter(y => y < 4).pop(); if (hy === undefined) continue;
       const cols = grid[hy].map((h, i) => ({ h: h || (grid[0][i] || ""), i })).filter(c => c.h && !/^(ref|refs|notes?|references?|change|trend|map|logo|image|photo)\.?$/i.test(c.h)).slice(0, 6);
       const rows = grid.filter((r, y) => y > hy && !head.includes(y)).map(r => cols.map(c => r[c.i] || "")).filter(r => r.filter(Boolean).length >= 2 && new Set(r).size > 1);
+      for (let c = cols.length - 1; c >= 0; c--) if (rows.every(r => !r[c])) { cols.splice(c, 1); rows.forEach(r => r.splice(c, 1)); }
       if (cols.length < 2 || rows.length < 3) continue;
+      // Yearly lists: newest first.
+      const yc = cols.findIndex((c, i) => /year|season|edition|date/i.test(c.h) && rows.filter(r => /\b(18|19|20)\d\d/.test(r[i])).length > rows.length * 0.8);
+      if (want === "best" && yc >= 0) { const y = r => +((r[yc].match(/\b(18|19|20)\d\d/) || [])[0] || 0); if (y(rows[0]) < y(rows[rows.length - 1])) rows.reverse(); }
       let el = t, cap = text(t.caption) || (hy > 0 && new Set(grid[0]).size === 1 ? grid[0][0] : ""); while (!cap && el) { el = el.previousElementSibling || el.parentElement; if (!el || el === doc.body) break; if (/^H[2-5]$/.test(el.tagName)) cap = text(el); else if (el.querySelector) { const hs = el.classList.contains("mw-heading") && el.querySelector("h2,h3,h4"); if (hs) cap = text(hs); } }
       out.push({ caption: cap.slice(0, 110), head: cols.map(c => c.h.slice(0, 40)), rows });
     }
@@ -74,13 +78,15 @@
     if (want === "rank") {
       if (has(/^(rank|pos\.?|position|no\.?|#|current rank|rk\.?)$/)) s += 4;
       if (has(/point|rating|pts/)) s += 5;
-      if (has(/team|nation|country|player|member|name|athlete|fighter|wrestler|champion/)) s += 2;
+      if (has(/team|nation|country|player|member|name|athlete|fighter|wrestler|champion/)) s += 2; else s -= 10;
+      // A ranking dated more than ten months ago is not current, so it is not shown as one.
+      const on = Date.parse((cap.match(/\d{1,2} \p{L}+ 20\d\d/u) || [])[0]); if (on && Date.now() - on > 300 * DAY) s -= 40;
       if (/current|as of|top \d+|rankings? /.test(cap)) s += 3;
       if (t.rows[0] && /^=?1\b/.test(t.rows[0][0])) s += 3;
       if (/histor|former|previous|year-end|by year|amateur|longest|number one|no\. ?1|leaders|all-time|highest|weeks|summary|timeline/.test(`${cap} ${h.join(" ")}`)) s -= 12;
       if (has(/^(start|end|from|until|years?|season|date reached)$/)) s -= 8;
     } else if (/champion|winner|final|medal|record|titles|results|gold/.test(`${cap} ${h.join(" ")}`)) s += 6;
-    if (/criteria|method|formula|multiplier|format|broadcast|qualification|sponsor|weight(ing|s)|zone|importance|calculat/.test(`${cap} ${h.join(" ")}`)) s -= 9;
+    if (/criteria|method|formula|multiplier|format|broadcast|qualification|sponsor|weight(ing|s)|zone|importance|calculat|distribution|victory margin/.test(`${cap} ${h.join(" ")}`)) s -= 9;
     return s;
   }
   async function tables(title, want) {

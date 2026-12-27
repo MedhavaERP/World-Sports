@@ -47,6 +47,9 @@ These rules apply to everyone who changes this site, people and AI tools alike. 
 
 ## 4. Sports covered
 0. All 100 sports in `public/data/allSportsDirectory.js` are listed on the home page in order and each has its own page. The order is an estimate and must say so. Rankings, champions and history come from the pages named in `public/data/sportSources.js`; after editing that file run `npm run check:wiki`.
+0a. Show every league the source has: international, national, domestic and club. Do not hand-pick leagues. ESPN's daily feed is asked for today and tomorrow; other ESPN leagues are in `LATER` in `feeds.js`.
+0b. Say how many leagues and matches are shown. Never claim to have every match in the world: no source has that.
+0c. TheSportsDB's free key returns at most 3 matches per sport and day.
 1. This is a world sports site, not a cricket site. Add sports and leagues whenever a real source exists.
 2. A sport without a source keeps its page, says that no source is connected, and links to the official body.
 
@@ -91,3 +94,4 @@ These rules apply to everyone who changes this site, people and AI tools alike. 
 - 27 Dec 2026: added section 0 (understand, explain, ask, wait for "go ahead", then act). The owner does not like the green and orange colours; a new colour direction is being agreed.
 - 27 Dec 2026: owner chose white, navy and red. Whole site restyled; logo A (Speed W) is final.
 - 27 Dec 2026: all 100 sports listed and given pages; match, team and player pages; commentary; any-date matches; 24 languages; sources credited everywhere; unsourced reports, biographies and rankings removed.
+- 27 Dec 2026: every current ESPN league added (88 leagues at the time), league filters and coverage counts; ranking tables checked one by one, old and wrong ones removed.

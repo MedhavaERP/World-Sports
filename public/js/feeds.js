@@ -5,36 +5,31 @@
   const HOUR = 36e5;
 
   // type "header": every current league of the sport in one call. type "scoreboard": one league per call.
-  const SOURCES = [
-    { hub: "cricket", type: "header", sport: "cricket" },
-    { hub: "football", type: "header", sport: "soccer" },
-    { hub: "tennis", type: "header", sport: "tennis" },
-    { hub: "icehockey", type: "header", sport: "hockey" },
-    { hub: "baseball", type: "header", sport: "baseball" },
-    { hub: "rugby", type: "header", sport: "rugby" },
-    { hub: "mma", type: "header", sport: "mma" },
-    { hub: "basketball", type: "scoreboard", path: "basketball/nba" },
-    { hub: "basketball", type: "scoreboard", path: "basketball/wnba" },
-    { hub: "nfl", type: "scoreboard", path: "football/nfl" },
-    { hub: "f1", type: "scoreboard", path: "racing/f1" },
-    { hub: "golf", type: "scoreboard", path: "golf/pga" },
-    { hub: "afl", type: "scoreboard", path: "australian-football/afl" },
-    { hub: "motorsport", type: "scoreboard", path: "racing/nascar-premier" },
-    { hub: "motorsport", type: "scoreboard", path: "racing/irl" },
-    { hub: "lacrosse", type: "scoreboard", path: "lacrosse/nll" },
-    { hub: "lacrosse", type: "scoreboard", path: "lacrosse/pll" },
-    { hub: "volleyball", type: "scoreboard", path: "volleyball/womens-college-volleyball" },
-    { hub: "volleyball", type: "scoreboard", path: "volleyball/mens-college-volleyball" }
+  // The header feed already contains EVERY league ESPN has for that sport on that day (football alone has 220).
+  const HEADER = { cricket: "cricket", football: "soccer", tennis: "tennis", icehockey: "hockey", baseball: "baseball", rugby: "rugby", mma: "mma" };
+  // ESPN's day is a New York day, so tomorrow is asked for too. That way matches in Asia are not missed.
+  const usDay = add => new Date(Date.now() + add * 24 * HOUR).toLocaleDateString("en-CA", { timeZone: "America/New_York" }).replace(/-/g, "");
+  const head = add => Object.entries(HEADER).map(([hub, sport]) => ({ hub, type: "header", sport, add }));
+  const board = (hub, path, query) => ({ hub, type: "scoreboard", path, query });
+  // Asked for every minute.
+  const SOURCES = [...head(0), ...head(1), board("basketball", "basketball/nba"), board("nfl", "football/nfl")];
+  // Every other current ESPN league. Asked for every 10 minutes, or every minute while one of its matches is being played.
+  const LATER = [
+    { ...board("basketball", "basketball/nba"), add: 1 }, board("basketball", "basketball/nba-development"), board("basketball", "basketball/mens-college-basketball", "groups=50&limit=400"), board("basketball", "basketball/womens-college-basketball", "groups=50&limit=400"), board("basketball", "basketball/nbl"), board("basketball", "basketball/wnba"), board("basketball", "basketball/fiba"),
+    board("nfl", "football/college-football", "groups=80&limit=300"), board("nfl", "football/ufl"), board("nfl", "football/cfl"),
+    ...["pga", "eur", "lpga", "liv", "champions-tour", "ntw", "tgl", "wtgl"].map(x => board("golf", `golf/${x}`)),
+    board("f1", "racing/f1"), ...["nascar-premier", "nascar-secondary", "nascar-truck", "irl"].map(x => board("motorsport", `racing/${x}`)),
+    ...["mens-college-volleyball", "womens-college-volleyball"].map(x => board("volleyball", `volleyball/${x}`)),
+    ...["nll", "pll", "mens-college-lacrosse", "womens-college-lacrosse"].map(x => board("lacrosse", `lacrosse/${x}`)),
+    ...["mens-college-water-polo", "womens-college-water-polo"].map(x => board("water-polo", `water-polo/${x}`)),
+    board("afl", "australian-football/afl"), board("rugby", "rugby-league/3"), board("hockey", "field-hockey/womens-college-field-hockey"), board("baseball", "baseball/college-softball")
   ];
 
   // Loaded only when a visitor opens that sport's page.
   const HUB_EXTRA = {
     football: ["soccer/uefa.champions", "soccer/esp.1", "soccer/ita.1", "soccer/ger.1", "soccer/fra.1", "soccer/ind.1", "soccer/usa.1"]
       .map(path => ({ hub: "football", type: "scoreboard", path })),
-    basketball: ["basketball/fiba", "basketball/nbl", "basketball/mens-college-basketball", "basketball/womens-college-basketball"].map(path => ({ hub: "basketball", type: "scoreboard", path })),
-    nfl: [{ hub: "nfl", type: "scoreboard", path: "football/college-football" }],
-    golf: ["golf/lpga", "golf/eur"].map(path => ({ hub: "golf", type: "scoreboard", path })),
-    rugby: ["rugby/242041", "rugby/180659", "rugby/164205"].map(path => ({ hub: "rugby", type: "scoreboard", path })),
+    rugby: ["rugby/242041", "rugby/180659", "rugby/271937"].map(path => ({ hub: "rugby", type: "scoreboard", path })),
     mma: [{ hub: "mma", type: "scoreboard", path: "mma/ufc" }]
   };
 
@@ -50,8 +45,8 @@
   const sourceUrl = s => s.type === "sportsdb"
     ? `https://www.thesportsdb.com/api/v1/json/123/eventsday.php?d=${new Date(Date.now() + s.day * 24 * HOUR).toISOString().slice(0, 10)}&s=${s.sport}`
     : s.type === "header"
-    ? `${API}/v2/scoreboard/header?sport=${s.sport}${s.date ? `&dates=${s.date}` : ""}`
-    : `${API}/site/v2/sports/${s.path}/scoreboard${s.date ? `?dates=${s.date}` : ""}`;
+      ? `${API}/v2/scoreboard/header?sport=${s.sport}${s.date || s.add ? `&dates=${s.date || usDay(s.add)}` : ""}`
+      : `${API}/site/v2/sports/${s.path}/scoreboard?${[s.query, s.date || s.add ? `dates=${s.date || usDay(s.add)}` : ""].filter(Boolean).join("&")}`;
 
   const safeUrl = u => {
     if (typeof u !== "string") return "";
@@ -311,7 +306,7 @@
   }
 
   // ---------- matches on any date ----------
-  const loadDate = day => loadScores(SOURCES.filter(s => s.type !== "sportsdb").map(s => ({ ...s, date: day.replace(/-/g, "") })));
+  const loadDate = day => loadScores([...head(0), board("nfl", "football/nfl"), board("basketball", "basketball/nba"), ...LATER.filter(x => !x.add)].map(s => ({ ...s, date: day.replace(/-/g, "") })));
 
   // ---------- teams, players and leading scorers ----------
   const teamBase = (hub, league) => `${API}/site/v2/sports/${SPORT_PATH[hub]}/${encodeURIComponent(league)}`;
@@ -396,5 +391,5 @@
   }
   const loadTable = async (hub, path) => parseTable(await getJson(`${API}/v2/sports/${path}/standings`), hub);
 
-  root.WSFeeds = { SOURCES, HUB_EXTRA, NEWS, TABLES, parse, badgeFor, sortMatches, loadScores, parseNews, loadNews, parseTable, loadTable, loadSquads, parseDetail, loadDetail, loadDate, hasTeams, loadTeam, loadPlayer, LEADERS, parseLeaders, loadLeaders, loadField, RANKINGS, parseRankings, loadRankings, parseWorldNews, loadWorldNews, safeUrl };
+  root.WSFeeds = { SOURCES, LATER, HUB_EXTRA, NEWS, TABLES, parse, badgeFor, sortMatches, loadScores, parseNews, loadNews, parseTable, loadTable, loadSquads, parseDetail, loadDetail, loadDate, hasTeams, loadTeam, loadPlayer, LEADERS, parseLeaders, loadLeaders, loadField, RANKINGS, parseRankings, loadRankings, parseWorldNews, loadWorldNews, safeUrl };
 })(globalThis);

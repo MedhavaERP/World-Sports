@@ -39,7 +39,7 @@
   });
   let localNames = {};
   const nameOf = h => (HUBS[h].wiki && localNames[HUBS[h].wiki.main]) || HUBS[h].name;
-  const hasMatches = h => F.SOURCES.some(x => x.hub === h) || !!F.HUB_EXTRA[h];
+  const hasMatches = h => [...F.SOURCES, ...F.LATER].some(x => x.hub === h) || !!F.HUB_EXTRA[h];
   const S = { scores: null, extra: {}, news: null, error: false, newsError: false, sport: "all", status: "all", liveSport: "all", liveStatus: "live", liveShown: 30, newsSport: "all", hub: "football", hubTab: "matches", slide: 0, loading: false };
 
   // ---------- helpers ----------
@@ -58,7 +58,7 @@
   const RECENT = 14 * 864e5;
   const allMatches = () => {
     const seen = new Set();
-    return F.sortMatches([...((S.scores && S.scores.matches) || []), ...Object.values(S.extra).flat(), ...Object.values(S.days || {}).flat().filter(Boolean), ...(S.teamMatches || [])].filter(m => !seen.has(m.id) && seen.add(m.id)));
+    return F.sortMatches([...((S.scores && S.scores.matches) || []), ...Object.values(S.slow || {}).flat(), ...Object.values(S.extra).flat(), ...Object.values(S.days || {}).flat().filter(Boolean), ...(S.teamMatches || [])].filter(m => !seen.has(m.id) && seen.add(m.id)));
   };
   const current = () => allMatches().filter(m => m.live || Math.abs(Date.now() - Date.parse(m.start)) < RECENT);
   const filterMatches = (list, sport, status) => list.filter(m => (sport === "all" || m.hub === sport) &&
@@ -122,7 +122,7 @@
     const m = list[S.slide], [h, a] = m.teams;
     const ca = shade(h.color, "rgb(10,26,60)"); let cb = shade(a.color, "rgb(30,58,112)"); if (!far(ca, cb)) cb = "rgb(20,28,48)";
     box.style.setProperty("--a", ca); box.style.setProperty("--b", cb);
-    const side = (t, r) => { const [, main, rest] = t.score.match(/^(\S+)\s*(.*)$/) || [0, "", ""]; return `<div class="side ${r}">${logo(t, "crest")}<p class="team">${esc(t.name)}</p>${m.state === "pre" ? "" : `<p class="big ${main.length > 3 ? "long" : ""}">${esc(main || "–")}</p>${rest ? `<p class="font-semibold">${esc(rest)}</p>` : ""}`}</div>`; };
+    const side = (t, r) => { const [, main, rest] = t.score.match(/^(\S+)\s*(.*)$/) || [0, "", ""]; return `<div class="side ${r}">${logo(t, "crest")}<p class="team">${esc(t.name)}</p>${m.state === "pre" ? "" : `<p class="big ${main.length > 3 ? "long" : ""}">${esc(main)}</p>${rest ? `<p class="font-semibold">${esc(rest)}</p>` : ""}`}</div>`; };
     box.innerHTML = `${h.logo ? `<img class="ghost l" src="${esc(h.logo)}" alt="" onerror="this.remove()">` : ""}${a.logo ? `<img class="ghost r" src="${esc(a.logo)}" alt="" onerror="this.remove()">` : ""}
       <div class="in pt-6 flex items-center gap-3 flex-wrap"><span class="${tones[m.tone]} !text-sm">${esc(nice(m.badge))}</span><p class="font-semibold">${esc(m.league)}</p></div>
       <div class="in grid grid-cols-2 gap-6 my-auto py-7">${side(h, "")}${side(a, "r")}</div>
@@ -138,13 +138,14 @@
     return pill(`data-act="${key}" data-v="all"`, t("allSports"), cur === "all") + have.map(h => pill(`data-act="${key}" data-v="${h}"`, `${esc(nameOf(h))}`, cur === h)).join("");
   };
   const noneText = (sport, status) => [t("noMatches"), status === "live" ? t("tryUpcoming") : ""];
+  const coverage = list => `${new Set(list.map(m => m.hub + m.league)).size} ${t("leagues")} · ${list.length} ${t("matches")} · ${list.filter(m => m.live).length} ${t("live")}`;
   const updated = () => S.scores ? `${t("source")}: ESPN · ${t("updated")} ${new Date(S.scores.updatedAt).toLocaleTimeString(I18n.locale())}${S.stale ? " · " + t("notAvailable") : ""}${S.scores.failed.length ? ` · ${t("notAvailable")}: ${esc([...new Set(S.scores.failed.map(f => nameOf(f.hub)))].join(", "))}` : ""}` : "";
 
   function renderStrip() {
     const list = current();
     $("home-sports").innerHTML = sportTabs("home-sport", S.sport, list);
     $("home-status").innerHTML = statusTabs("home-status", S.status, list, S.sport);
-    $("home-updated").textContent = updated();
+    $("home-updated").textContent = S.scores ? `${coverage(list)} · ${updated()}` : "";
     const show = filterMatches(list, S.sport, S.status);
     $("home-strip").innerHTML = !S.scores ? (S.error ? errorBox() : skeleton(8)) : show.length ? show.slice(0, 12).map(m => matchCard(m)).join("") : empty(...noneText(S.sport, S.status));
   }
@@ -199,7 +200,7 @@
     if (S.day && S.days[S.day] === null) { $("live-list").innerHTML = skeleton(6); return; }
     $("live-sports").innerHTML = sportTabs("live-sport", S.liveSport, list);
     $("live-status").innerHTML = statusTabs("live-status", S.liveStatus, list, S.liveSport);
-    $("live-updated").textContent = updated();
+    $("live-updated").textContent = `${coverage(filterMatches(list, S.liveSport, "all"))}${S.day ? "" : " · " + updated()}`;
     const show = filterMatches(list, S.liveSport, S.liveStatus);
     const groups = new Map();
     show.slice(0, S.liveShown).forEach(m => { const k = S.liveStatus === "live" ? "" : m.league; groups.set(k, [...(groups.get(k) || []), m]); });
@@ -236,6 +237,12 @@
   const paras = x => x.split("\n").filter(Boolean).map(y => `<p class="leading-relaxed mt-3">${esc(y)}</p>`).join("");
   const isEnglish = lang => I18n.lang !== "en" && lang === "en" ? `<p class="text-xs text-slate-400 mb-2">${t("englishOnly")}</p>` : "";
 
+  function leagueView(list) {
+    const by = new Map(); list.forEach(m => by.set(m.league, (by.get(m.league) || 0) + 1));
+    if (S.league && !by.has(S.league)) S.league = "";
+    const show = S.league ? list.filter(m => m.league === S.league) : list;
+    return `<p class="text-sm text-slate-400 mb-3">${coverage(list)}</p>${by.size > 1 ? `<div class="flex flex-wrap gap-2 mb-5">${pill('data-act="league" data-v=""', t("all"), !S.league)}${[...by].map(([n, c]) => pill(`data-act="league" data-v="${esc(n)}"`, `${esc(n)} <span class="opacity-75">${c}</span>`, S.league === n)).join("")}</div>` : ""}<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${show.slice(0, S.hubShown || 60).map(m => matchCard(m)).join("")}</div>${show.length > (S.hubShown || 60) ? `<button data-act="hub-more" class="btn mx-auto block mt-6">${t("showMore")} (${show.length - (S.hubShown || 60)})</button>` : ""}`;
+  }
   function hubTabs(h) {
     const c = HUBS[h].wiki || { rank: [], best: [] };
     return [HUBS[h].wiki && ["overview", t("overview")], hasMatches(h) && ["matches", t("matches")], ["news", t("news")], (F.TABLES[h] || F.RANKINGS[h] || c.rank.length) && ["rankings", t("rankings")], HUBS[h].wiki && ["history", t("history")], (c.best.length || rolls(h).length) && ["records", t("records")], F.LEADERS[h] && ["leaders", t("topPlayers")], hubLegends(h).length && ["legends", t("legends")], ["links", t("officialLinks")]].filter(Boolean);
@@ -249,7 +256,7 @@
   const wikiTables = (title, want) => async () => {
     const d = await W.tables(title, want), link = d ? d.url : W.pageUrl(title);
     if (!d || !d.tables.length) return `<p class="text-sm">${t("noTable")}</p>${wikiCredit(link, d ? d.title : title)}`;
-    return d.tables.slice(0, want === "rank" ? 2 : 3).map(x => `${x.caption ? `<h3 class="font-bold text-white mt-5 mb-2">${esc(x.caption)}</h3>` : ""}${longTable(x.head, x.rows)}`).join("") + wikiCredit(d.url, d.title);
+    return d.tables.slice(0, want === "rank" ? 5 : 3).map(x => `${x.caption ? `<h3 class="font-bold text-white mt-5 mb-2">${esc(x.caption)}</h3>` : ""}${longTable(x.head, x.rows)}`).join("") + wikiCredit(d.url, d.title);
   };
   const longTable = (head, rows, n = 25) => rows.length <= n + 5 ? tableHtml(head, rows) : `${tableHtml(head, rows.slice(0, n))}<details class="mt-2"><summary class="cursor-pointer text-cyan-400 font-semibold text-sm py-2">${t("showMore")} (${rows.length - n})</summary>${tableHtml(head, rows.slice(n, 400))}</details>`;
 
@@ -284,8 +291,8 @@
       box.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-12 gap-8"><div id="ov" class="lg:col-span-8">${busy()}</div><aside class="lg:col-span-4 space-y-4"><div class="panel p-5"><dl class="text-sm space-y-3"><div><dt class="text-slate-400">${t("governingBody")}</dt><dd class="font-semibold">${esc(hub.body)}</dd></div>${hub.olympic ? `<div><dt class="text-slate-400">${t("olympics")}</dt><dd class="font-semibold">${esc(hub.olympic)}</dd></div>` : ""}</dl></div><div class="flex flex-wrap gap-3">${newsSearch(h)}</div></aside></div>`;
       fill("ov", async () => { const a = await W.article(c.main, I18n.lang); return a ? isEnglish(a.lang) + `<div lang="${a.lang}">${paras(a.intro)}</div>` + wikiCredit(a.url, a.title) : empty(t("notAvailable")); });
     } else if (S.hubTab === "matches") {
-      const list = allMatches().filter(m => m.hub === h), onlyDb = !F.SOURCES.some(x => x.hub === h);
-      box.innerHTML = !S.scores ? (S.error ? errorBox() : skeleton(3)) : list.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${list.slice(0, 60).map(m => matchCard(m)).join("")}</div>`
+      const list = allMatches().filter(m => m.hub === h && (m.live || Date.parse(m.start) > Date.now() - 120 * 864e5)), onlyDb = !!F.HUB_EXTRA[h];
+      box.innerHTML = !S.scores ? (S.error ? errorBox() : skeleton(3)) : list.length ? leagueView(list)
         : onlyDb && S.extraBusy === h ? skeleton(3) : empty(t("noMatches"), hub.links.map(l => `<a class="text-cyan-400 underline" href="${esc(l[1])}" target="_blank" rel="noopener noreferrer">${esc(l[0])} ↗</a>`).join(" · "));
     } else if (S.hubTab === "news") {
       const list = ((S.news && S.news.articles) || []).filter(a => a.hub === h);
@@ -336,8 +343,8 @@
   }
   async function openHub(h) {
     if (!HUBS[h]) h = "football";
-    if (S.hub !== h) S.hubTab = "";
-    if (!S.hubTab) S.hubTab = hasMatches(h) && (!S.scores || F.HUB_EXTRA[h] || allMatches().some(m => m.hub === h)) && F.SOURCES.some(x => x.hub === h) ? "matches" : "overview";
+    if (S.hub !== h) { S.hubTab = ""; S.league = ""; S.hubShown = 60; }
+    if (!S.hubTab) S.hubTab = hasMatches(h) && (!S.scores || F.HUB_EXTRA[h] || allMatches().some(m => m.hub === h)) && [...F.SOURCES, ...F.LATER].some(x => x.hub === h) && allMatches().some(m => m.hub === h) ? "matches" : "overview";
     S.hub = h; renderHub(true);
     if (F.HUB_EXTRA[h] && !(S.extraAt && Date.now() - S.extraAt[h] < 300000)) {
       S.extraAt = { ...S.extraAt, [h]: Date.now() }; S.extraBusy = h; renderHub();
@@ -437,6 +444,13 @@
     } finally { S.loading = false; }
     renderAll();
   }
+  // The other leagues: each answer is kept by league, so a league that fails once keeps its last matches.
+  async function refreshLater(onlyLive) {
+    const keyOf = x => `${x.path}|${x.add || 0}`, S2 = S.slow = S.slow || {};
+    const list = F.LATER.filter(x => !onlyLive || (S2[keyOf(x)] || []).some(m => m.live || (m.state === "pre" && Date.parse(m.start) < Date.now() + 3e5)));
+    await Promise.all(list.map(async x => { const r = await F.loadScores([x]); if (!r.failed.length) S2[keyOf(x)] = r.matches; }));
+    if (list.length) renderAll();
+  }
   async function refreshNews() {
     const r = await F.loadNews(undefined, I18n.lang); S.newsError = !r.articles.length && !S.news;
     if (r.articles.length) S.news = r;
@@ -444,7 +458,7 @@
   }
 
   const actions = {
-    match: d => openMatch(d.id), "retry-match": () => { S.detailAt = 0; renderMatch(); }, lead: d => { S.lead = d.v; renderHub(true); }, "clear-date": () => { S.day = ""; $("live-date").value = ""; renderLive(); }, cat: d => { S.cat = d.v; renderSports(); },
+    match: d => openMatch(d.id), "retry-match": () => { S.detailAt = 0; renderMatch(); }, league: d => { S.league = d.v; S.hubShown = 60; renderHub(true); }, "hub-more": () => { S.hubShown = (S.hubShown || 60) + 60; renderHub(true); }, lead: d => { S.lead = d.v; renderHub(true); }, "clear-date": () => { S.day = ""; $("live-date").value = ""; renderLive(); }, cat: d => { S.cat = d.v; renderSports(); },
     "slide-to": d => { S.slide = Number(d.n); renderHero(); },
     "home-sport": d => { S.sport = d.v; renderStrip(); }, "home-status": d => { S.status = d.v; renderStrip(); },
     "live-sport": d => { S.liveSport = d.v; S.liveShown = 30; renderLive(); }, "live-status": d => { S.liveStatus = d.v; S.liveShown = 30; renderLive(); },
@@ -473,8 +487,9 @@
         if (img.dataset.fallback === "mark") { box.className = "pic mark"; box.innerHTML = MARK; } else { box.className = `mono-mark ${img.className} ${img.classList.contains("crest") ? "text-3xl" : "text-[11px]"}`; box.textContent = img.dataset.fallback; }
         img.replaceWith(box);
       }, true);
-      renderAll(); refresh(); refreshNews();
-      setInterval(() => { if (!document.hidden) refresh(); }, 60000);
+      renderAll(); refresh().then(() => refreshLater()); refreshNews();
+      setInterval(() => { if (!document.hidden) { refresh(); refreshLater(true); } }, 60000);
+      setInterval(() => { if (!document.hidden) refreshLater(); }, 600000);
       setInterval(() => { if (!document.hidden) refreshNews(); }, 600000);
       document.addEventListener("visibilitychange", () => { if (!document.hidden && S.scores && Date.now() - Date.parse(S.scores.updatedAt) > 60000) refresh(); });
     }

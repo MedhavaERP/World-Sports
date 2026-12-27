@@ -12,7 +12,7 @@ let cache = null, pending = null;
 // Many visitors share one upstream request every 30 seconds.
 async function scores() {
   if (cache && Date.now() - cache.at < 30000) return cache.data;
-  pending = pending || globalThis.WSFeeds.loadScores().then(data => { cache = { at: Date.now(), data }; return data; }).finally(() => { pending = null; });
+  pending = pending || globalThis.WSFeeds.loadScores([...globalThis.WSFeeds.SOURCES, ...globalThis.WSFeeds.LATER]).then(data => { cache = { at: Date.now(), data }; return data; }).finally(() => { pending = null; });
   return pending;
 }
 
