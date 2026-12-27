@@ -8,6 +8,8 @@ import "./public/js/feeds.js";
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".txt": "text/plain", ".json": "application/json; charset=utf-8" };
 
+const PAGES = /^\/(live|news|sports?|match|team|player|olympics|archive|legends|fantasy|trends|about)(\/|$)/;
+
 let cache = null, pending = null;
 // Many visitors share one upstream request every 30 seconds.
 async function scores() {
@@ -31,7 +33,10 @@ export const server = http.createServer(async (req, res) => {
   const file = path.resolve(ROOT, "." + path.posix.normalize("/" + pathname.replace(/\\/g, "/")), pathname.endsWith("/") ? "index.html" : "");
   if (pathname.includes("\0") || !file.startsWith(ROOT + path.sep)) return send(404, "text/plain", "Not found");
   try { send(200, TYPES[path.extname(file).toLowerCase()] || "application/octet-stream", await fs.readFile(file)); }
-  catch { send(404, TYPES[".html"], await fs.readFile(path.join(ROOT, "404.html"))); }
+  catch {
+    // Page addresses such as /sport/cricket are all served by the same page.
+    if (!path.extname(pathname) && PAGES.test(pathname)) return send(200, TYPES[".html"], await fs.readFile(path.join(ROOT, "index.html")));
+    send(404, TYPES[".html"], await fs.readFile(path.join(ROOT, "404.html"))); }
 });
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

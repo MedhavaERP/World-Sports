@@ -3,7 +3,7 @@
   const LANGS = { en: "English", hi: "हिन्दी", bn: "বাংলা", mr: "मराठी", te: "తెలుగు", ta: "தமிழ்", gu: "ગુજરાતી", ur: "اردو", kn: "ಕನ್ನಡ", ml: "മലയാളം", pa: "ਪੰਜਾਬੀ", or: "ଓଡ଼ିଆ", as: "অসমীয়া", es: "Español", pt: "Português", fr: "Français", de: "Deutsch", it: "Italiano", ar: "العربية", ru: "Русский", tr: "Türkçe", ja: "日本語", ko: "한국어", id: "Bahasa Indonesia" };
   const RTL = ["ur", "ar"], INDIA = ["hi", "bn", "mr", "te", "ta", "gu", "ur", "kn", "ml", "pa", "or", "as"];
   let en = {}, now = {};
-  const load = async l => { const r = await fetch(`lang/${l}.json`); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); };
+  const load = async l => { const r = await fetch(`/lang/${l}.json`); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); };
   const store = { get() { try { return localStorage.getItem("ws-lang"); } catch (e) { return null; } }, set(v) { try { localStorage.setItem("ws-lang", v); } catch (e) { /* storage is off */ } } };
   window.I18n = {
     LANGS, lang: "en",

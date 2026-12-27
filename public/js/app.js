@@ -3,27 +3,34 @@ window.App = {
   VIEWS: { home: "Live scores and sports news", live: "Live scores", news: "Sports news", sport: "", match: "Match", team: "Team", player: "Player", sports: "Top 100 sports", olympics: "Olympics", archive: "Historic matches", legends: "Legends", fantasy: "Team builder", trends: "Records and venues", about: "About and data sources" },
 
   route() {
-    const [view, arg, league, id] = location.hash.replace(/^#\/?/, "").split("/");
+    // Old addresses (#/sport/cricket) keep working.
+    if (location.hash.startsWith("#/")) history.replaceState(null, "", location.hash.slice(1) === "/home" ? "/" : location.hash.slice(1));
+    const [view, arg, league, id] = location.pathname.replace(/^\//, "").split("/").map(x => { try { return decodeURIComponent(x); } catch (e) { return ""; } });
     const v = view in this.VIEWS ? view : "home";
     this.currentView = v;
     document.querySelectorAll("[data-page]").forEach(el => el.classList.toggle("hidden", el.dataset.page !== (v === "player" ? "team" : v)));
     let title = this.VIEWS[v];
     if (v === "sport") { const id = arg in Main.HUBS ? arg : "football"; title = Main.nameOf(id); Main.openHub(id); }
-    if (v === "match") Main.showMatch(decodeURIComponent(arg || ""));
+    if (v === "match") Main.showMatch(arg || "");
     if (v === "team") Main.showTeam(arg, league, id);
     if (v === "player") Main.showPlayer(arg, league, id);
     if (v === "olympics") OlympicsHubEngine.loadMedals();
     document.title = `${title} | World Sports`;
-    const here = v === "sport" ? `#/sport/${arg}` : `#/${v}`;
+    const here = v === "sport" ? `/sport/${arg}` : v === "home" ? "/" : `/${v}`;
     document.querySelectorAll("[data-nav]").forEach(a => { if (a.getAttribute("href") === here) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     this.menu(false);
     if (v === "trends") AnalyticsEngine.initTrendsChart();
-    if (this.lastHash !== undefined && this.lastHash !== location.hash) window.scrollTo(0, 0);
-    this.lastHash = location.hash;
+    if (this.last !== undefined && this.last !== location.pathname) window.scrollTo(0, 0);
+    this.last = location.pathname;
+    if (v === "live" || v === "sports") Main.need();
+    if (v === "news") Main.allNews();
+    const d = document.querySelector('meta[name="description"]'); if (d) d.content = v === "sport" ? `${title}: live scores, fixtures, results, rankings, history, champions and news.` : this.about;
     document.querySelectorAll("[data-sport]").forEach(a => { a.textContent = Main.nameOf(a.dataset.sport); });
     this.icons();
   },
-  switchView(v) { const h = `#/${v}`; if (location.hash === h) this.route(); else { location.hash = h; this.route(); } },
+  about: (document.querySelector('meta[name="description"]') || {}).content || "",
+  go(path) { if (location.pathname !== path) history.pushState(null, "", path); this.route(); },
+  switchView(v) { this.go(v === "home" ? "/" : `/${v}`); },
   menu(open) { const m = document.getElementById("mobile-menu"), b = document.getElementById("menu-btn"); m.classList.toggle("hidden", !open); b.setAttribute("aria-expanded", String(open)); },
   icons() { if (window.lucide) window.lucide.createIcons(); },
   toast(msg) {
@@ -84,7 +91,12 @@ window.App = {
     if (I18n.lang !== "en") Main.setLanguage();
     document.getElementById("menu-btn").addEventListener("click", () => this.menu(document.getElementById("mobile-menu").classList.contains("hidden")));
     ["archive-match-modal"].forEach(id => document.getElementById(id).addEventListener("click", e => { if (e.target.id === id) this.closeAll(); }));
-    window.addEventListener("hashchange", () => this.route());
+    window.addEventListener("popstate", () => this.route());
+    window.addEventListener("hashchange", () => { if (location.hash.startsWith("#/")) this.route(); });
+    document.addEventListener("click", e => {
+      const a = e.target.closest('a[href^="/"]'); if (!a || a.target || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+      e.preventDefault(); this.go(a.getAttribute("href"));
+    });
     window.addEventListener("keydown", e => {
       if (e.key === "Escape") this.closeAll();
       else if (e.key === "/" && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); document.getElementById("global-search-input").focus(); }

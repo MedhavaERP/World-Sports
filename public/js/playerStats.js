@@ -122,7 +122,7 @@ window.PlayerStats = {
             </div>
 
             <p class="text-xs text-slate-500 mt-3">Reference: ${p.sourceCredit}</p>
-            <a class="text-cyan-400 underline text-sm mt-2 inline-block" href="${Wiki.pageUrl(p.name.replace(/^(Sir|Major) /, "").replace(/ \(.*\)/, ""))}" target="_blank" rel="noopener noreferrer">Wikipedia ↗</a>
+            <a class="text-cyan-400 underline text-sm mt-2 inline-block" href="${Wiki.pageUrl(p.name.replace(/^(Sir|Major) /, "").replace(/ \(.*\)/, ""))}" target="_blank" rel="noopener noreferrer">${I18n.t("latestFigures")}: Wikipedia ↗</a>
           </div>
 
           <div class="mt-4 pt-3 border-t border-slate-800 flex items-center space-x-2">

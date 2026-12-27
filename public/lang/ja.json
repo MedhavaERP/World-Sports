@@ -69,5 +69,16 @@
 "headToHead": "直接対決",
 "squad": "選手一覧",
 "chooseDate": "日付を選ぶ",
-"leagues": "リーグ"
+"leagues": "リーグ",
+"newSports2028": "ロサンゼルス2028の新競技",
+"medalTable": "歴代メダル表",
+"compareLegends": "2人のレジェンドを比較",
+"record100": "男子100m世界記録",
+"whereFrom": "情報の出どころ",
+"notLive": "ライブではないもの",
+"privacy": "プライバシー",
+"summerGames": "夏季大会の名場面",
+"scoreSoon": "スコアはまもなく表示されます",
+"latestFigures": "最新の通算成績",
+"noRanking": "この競技の世界ランキングを公開している情報源は見つかりませんでした"
 }

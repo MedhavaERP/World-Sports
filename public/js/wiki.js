@@ -67,6 +67,7 @@
       const yc = cols.findIndex((c, i) => /year|season|edition|date/i.test(c.h) && rows.filter(r => /\b(18|19|20)\d\d/.test(r[i])).length > rows.length * 0.8);
       if (want === "best" && yc >= 0) { const y = r => +((r[yc].match(/\b(18|19|20)\d\d/) || [])[0] || 0); if (y(rows[0]) < y(rows[rows.length - 1])) rows.reverse(); }
       // Title: the table's own caption or its first one-cell rows, plus the nearest heading above it.
+      t.querySelectorAll(".navbar").forEach(x => x.remove());
       const own = text(t.caption) || grid.slice(0, hy).map(r => [...new Set(r.filter(Boolean))]).filter(r => r.length === 1 && r[0].length > 3).map(r => r[0]).join(", ");
       let el = t, above = "";
       while (!above && el && el !== doc.body) { el = el.previousElementSibling || el.parentElement; if (!el) break; if (/^H[2-5]$/.test(el.tagName)) above = text(el); else if (el.classList.contains("mw-heading")) above = text(el.querySelector("h2,h3,h4,h5")); }

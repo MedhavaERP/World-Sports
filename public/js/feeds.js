@@ -11,10 +11,11 @@
   const usDay = add => new Date(Date.now() + add * 24 * HOUR).toLocaleDateString("en-CA", { timeZone: "America/New_York" }).replace(/-/g, "");
   const head = add => Object.entries(HEADER).map(([hub, sport]) => ({ hub, type: "header", sport, add }));
   const board = (hub, path, query) => ({ hub, type: "scoreboard", path, query });
-  // Asked for every minute.
-  const SOURCES = [...head(0), ...head(1), board("basketball", "basketball/nba"), board("nfl", "football/nfl")];
-  // Every other current ESPN league. Asked for every 10 minutes, or every minute while one of its matches is being played.
+  // Asked for when the site opens.
+  const SOURCES = [...head(0), board("basketball", "basketball/nba"), board("nfl", "football/nfl")];
+  // Asked for when a page needs them: tomorrow's matches and every other current ESPN league.
   const LATER = [
+    ...head(1),
     { ...board("basketball", "basketball/nba"), add: 1 }, board("basketball", "basketball/nba-development"), board("basketball", "basketball/mens-college-basketball", "groups=50&limit=400"), board("basketball", "basketball/womens-college-basketball", "groups=50&limit=400"), board("basketball", "basketball/nbl"), board("basketball", "basketball/wnba"), board("basketball", "basketball/fiba"),
     board("nfl", "football/college-football", "groups=80&limit=300"), board("nfl", "football/ufl"), board("nfl", "football/cfl"),
     ...["pga", "eur", "lpga", "liv", "champions-tour", "ntw", "tgl", "wtgl"].map(x => board("golf", `golf/${x}`)),
@@ -228,16 +229,21 @@
     return { failed, articles };
   }
 
+  const WDL = [["P", "gamesPlayed"], ["W", "wins"], ["D", "ties"], ["L", "losses"], ["GD", "pointDifferential"], ["Pts", "points"]];
+  const PCT = [["W", "wins"], ["L", "losses"], ["Pct", "winPercent"], ["Diff", "pointDifferential"]];
+  const RACE = [["Pts", "championshipPts"], ["Wins", "wins"], ["Top 5", "top5"]];
   const TABLES = {
-    football: { cols: [["P", "gamesPlayed"], ["W", "wins"], ["D", "ties"], ["L", "losses"], ["GD", "pointDifferential"], ["Pts", "points"]], order: ["rank", 1],
-      leagues: [["soccer/eng.1", "Premier League"], ["soccer/esp.1", "LaLiga"], ["soccer/ita.1", "Serie A"], ["soccer/ger.1", "Bundesliga"], ["soccer/uefa.champions", "Champions League"], ["soccer/ind.1", "Indian Super League"]] },
-    cricket: { cols: [["P", "matchesPlayed"], ["W", "matchesWon"], ["L", "matchesLost"], ["NR", "noresult"], ["NRR", "netrr"], ["Pts", "matchPoints"]], order: ["rank", 1],
-      leagues: [["cricket/8048", "IPL"], ["cricket/8044", "Big Bash League"]] },
-    basketball: { cols: [["W", "wins"], ["L", "losses"], ["Pct", "winPercent"], ["GB", "gamesBehind"], ["Strk", "streak"]], order: ["winPercent", -1], leagues: [["basketball/nba", "NBA"]] },
-    nfl: { cols: [["W", "wins"], ["L", "losses"], ["T", "ties"], ["Pct", "winPercent"], ["Diff", "pointDifferential"]], order: ["winPercent", -1], leagues: [["football/nfl", "NFL"]] },
-    icehockey: { cols: [["P", "gamesPlayed"], ["W", "wins"], ["L", "losses"], ["OTL", "otLosses"], ["Pts", "points"]], order: ["points", -1], leagues: [["hockey/nhl", "NHL"]] },
+    football: { cols: WDL, order: ["rank", 1], leagues: [["soccer/eng.1", "Premier League"], ["soccer/esp.1", "LaLiga"], ["soccer/ita.1", "Serie A"], ["soccer/ger.1", "Bundesliga"], ["soccer/fra.1", "Ligue 1"], ["soccer/uefa.champions", "Champions League"], ["soccer/uefa.europa", "Europa League"], ["soccer/ind.1", "Indian Super League"], ["soccer/ind.2", "Indian second division"], ["soccer/eng.2", "English Championship"], ["soccer/por.1", "Portugal"], ["soccer/ned.1", "Netherlands"], ["soccer/ksa.1", "Saudi Pro League"], ["soccer/bra.1", "Brazil"], ["soccer/arg.1", "Argentina"], ["soccer/mex.1", "Mexico"], ["soccer/usa.1", "MLS"], ["soccer/jpn.1", "J.League"]] },
+    cricket: { cols: [["P", "matchesPlayed"], ["W", "matchesWon"], ["L", "matchesLost"], ["NR", "noresult"], ["NRR", "netrr"], ["Pts", "matchPoints"]], order: ["rank", 1], leagues: [["cricket/8044", "Big Bash League"], ["cricket/8048", "IPL"]] },
+    basketball: { cols: PCT, order: ["winPercent", -1], leagues: [["basketball/nba", "NBA"], ["basketball/wnba", "WNBA"], ["basketball/nba-development", "NBA G League"], ["basketball/nbl", "NBL Australia"]] },
+    nfl: { cols: PCT, order: ["winPercent", -1], leagues: [["football/nfl", "NFL"], ["football/college-football", "College football"], ["football/ufl", "UFL"]] },
+    icehockey: { cols: [["P", "gamesPlayed"], ["W", "wins"], ["L", "losses"], ["OTL", "otLosses"], ["Pts", "points"]], order: ["points", -1], leagues: [["hockey/nhl", "NHL"], ["hockey/pwhl", "PWHL"]] },
+    baseball: { cols: PCT, order: ["winPercent", -1], leagues: [["baseball/mlb", "MLB"]] },
     f1: { cols: [["Pts", "championshipPts"]], order: ["rank", 1], leagues: [["racing/f1", "Formula 1"]] },
-    rugby: { cols: [["P", "gamesPlayed"], ["W", "gamesWon"], ["D", "gamesDrawn"], ["L", "gamesLost"], ["Pts", "points"]], order: ["rank", 1], leagues: [["rugby/267979", "Premiership Rugby"]] }
+    motorsport: { cols: RACE, order: ["rank", 1], leagues: [["racing/nascar-premier", "NASCAR Cup"], ["racing/irl", "IndyCar"], ["racing/nascar-secondary", "NASCAR O'Reilly"], ["racing/nascar-truck", "NASCAR Trucks"]] },
+    rugby: { cols: [["P", "gamesPlayed"], ["W", "gamesWon"], ["D", "gamesDrawn"], ["L", "gamesLost"], ["Pts", "points"]], order: ["rank", 1], leagues: [["rugby/267979", "Premiership Rugby"], ["rugby/270557", "United Rugby Championship"], ["rugby/270559", "French Top 14"], ["rugby/271937", "Champions Cup"], ["rugby-league/3", "Rugby league (NRL)"]] },
+    afl: { cols: [["P", "gamesPlayed"], ["W", "wins"], ["D", "ties"], ["L", "losses"], ["Pts", "points"]], order: ["points", -1], leagues: [["australian-football/afl", "AFL"]] },
+    lacrosse: { cols: PCT, order: ["winPercent", -1], leagues: [["lacrosse/nll", "NLL"], ["lacrosse/pll", "PLL"]] }
   };
 
   function parseTable(json, hub) {
@@ -249,10 +255,10 @@
         const who = e.team || e.athlete || {};
         const o = s[cfg.order[0]] || {};
         const logo = who.logos && who.logos[0] ? who.logos[0].href : who.flag && who.flag.href;
-        return { id: e.team ? text(who.id) : "", name: text(who.displayName), logo: safeUrl(logo), sort: Number(o.value !== undefined ? o.value : o.displayValue) || 0, cells: cfg.cols.map(c => text(s[c[1]] && s[c[1]].displayValue) || "-") };
+        return { id: e.team ? text(who.id) : "", name: text(who.displayName), logo: safeUrl(logo), sort: Number(o.value !== undefined ? o.value : o.displayValue) || 0, cells: cfg.cols.map(c => text(s[c[1]] && s[c[1]].displayValue) || "-"), played: !(s.gamesPlayed && Number(s.gamesPlayed.value) === 0) };
       }).sort((a, b) => (a.sort - b.sort) * cfg.order[1]);
       return { name: text(g.name), season: text(g.standings && g.standings.seasonDisplayName), rows };
-    }).filter(g => g.rows.length);
+    })  .filter(g => g.rows.some(r => r.played));
   }
   // ---------- one match in full: scorecard, statistics, line-ups, key moments, report link, videos ----------
   const SPORT_PATH = { cricket: "cricket", football: "soccer", basketball: "basketball", nfl: "football", icehockey: "hockey", rugby: "rugby", baseball: "baseball", lacrosse: "lacrosse", volleyball: "volleyball", afl: "australian-football" };
@@ -306,7 +312,7 @@
   }
 
   // ---------- matches on any date ----------
-  const loadDate = day => loadScores([...head(0), board("nfl", "football/nfl"), board("basketball", "basketball/nba"), ...LATER.filter(x => !x.add)].map(s => ({ ...s, date: day.replace(/-/g, "") })));
+  const loadDate = day => loadScores([...head(0), board("nfl", "football/nfl"), board("basketball", "basketball/nba"), ...LATER.filter(x => !x.add && x.type !== "header")].map(s => ({ ...s, date: day.replace(/-/g, "") })));
 
   // ---------- teams, players and leading scorers ----------
   const teamBase = (hub, league) => `${API}/site/v2/sports/${SPORT_PATH[hub]}/${encodeURIComponent(league)}`;

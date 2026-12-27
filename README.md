@@ -8,7 +8,7 @@ npm start
 
 Then open http://localhost:3000. Needs Node 20 or newer and no installation.
 
-- `public/` is the website
+- `public/` is the website; `npm run build` copies it to `dist/` with one page per sport, which is what Firebase publishes
 - `public/js/feeds.js` is the only place matches and news come from; `public/js/wiki.js` reads history and rankings from Wikipedia
 - `public/lang/` holds the 24 languages
 - `npm test` runs the checks; `npm run check:live` asks every live source for data

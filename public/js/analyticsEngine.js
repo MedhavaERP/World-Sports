@@ -11,7 +11,7 @@ window.AnalyticsEngine = {
     if (!canvas || this.trendsChart) return;
     if (!window.Chart) {
       if (this.loading) return; this.loading = true;
-      const s = document.createElement("script"); s.src = "vendor/chart.min.js"; s.onload = () => this.initTrendsChart(); document.head.appendChild(s); return;
+      const s = document.createElement("script"); s.src = "/vendor/chart.min.js"; s.onload = () => this.initTrendsChart(); document.head.appendChild(s); return;
     }
     const ink = { color: "#525f78" }, grid = { color: "#e6eaf1" };
     this.trendsChart = new Chart(canvas, {

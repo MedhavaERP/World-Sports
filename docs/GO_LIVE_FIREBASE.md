@@ -32,6 +32,10 @@ Google Cloud Shell is a free command window in the browser. It is already signed
    firebase deploy --only hosting --project YOUR-PROJECT-ID
    ```
 
+The commands first build the site into `dist/` by themselves. If you downloaded the site earlier, run `git pull` inside `World-Sports` before step 4.
+
+If the site gets its own domain, put it in front of the publish command: `SITE_URL=https://your-domain firebase deploy …`, so search engines get the right address.
+
 If a command says you are not signed in, run `firebase login --no-localhost` in the same window and follow it. Never paste the code it gives you into a chat.
 
 To undo a release: Firebase console, Hosting, release history, Roll back.

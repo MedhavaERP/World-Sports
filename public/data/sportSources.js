@@ -9,18 +9,18 @@ sport-tennis|Tennis||List of Grand Slam men's singles champions;List of Grand Sl
 sport-volleyball|Volleyball|FIVB Senior World Rankings|FIVB Men's Volleyball World Championship;FIVB Women's Volleyball World Championship
 sport-table-tennis|Table tennis|ITTF World Ranking|World Table Tennis Championships;Table tennis at the Summer Olympics
 sport-baseball|Baseball|WBSC World Rankings|List of World Series champions;World Baseball Classic
-sport-golf|Golf|Women's World Golf Rankings|List of men's major championships winning golfers;Ryder Cup
+sport-golf|Golf|Women's World Golf Rankings|List of men's major championships winning golfers;Ryder Cup;List of world number one male golfers
 sport-rugby|Rugby union|World Rugby Rankings|Rugby World Cup;Women's Rugby World Cup;Six Nations Championship
 sport-nfl|American football||List of Super Bowl champions;IFAF World Championship
 sport-f1|Formula One||List of Formula One World Drivers' Champions;List of Formula One World Constructors' Champions;List of Formula One Grand Prix winners
 sport-athletics|Sport of athletics||List of world records in athletics;World Athletics Championships
-sport-boxing|Boxing||List of undisputed boxing champions;Boxing at the Summer Olympics
+sport-boxing|Boxing||List of undisputed boxing champions;Boxing at the Summer Olympics;World Boxing Council
 sport-badminton|Badminton|BWF World Ranking|BWF World Championships;Thomas Cup;Uber Cup
 sport-ice-hockey|Ice hockey|IIHF World Ranking|List of Stanley Cup champions;Ice Hockey World Championships
 sport-mma|Mixed martial arts|List of current mixed martial arts champions|List of UFC champions
 sport-swimming|Swimming (sport)||List of world records in swimming;World Aquatics Championships
 sport-gymnastics|Gymnastics||World Artistic Gymnastics Championships;Gymnastics at the Summer Olympics
-sport-cycling|Cycle sport||List of Tour de France general classification winners;UCI Road World Championships
+sport-cycling|Cycle sport|UCI men's road racing world ranking|List of Tour de France general classification winners;UCI Road World Championships
 sport-kabaddi|Kabaddi||Pro Kabaddi League;Kabaddi at the Asian Games
 sport-wrestling|Wrestling||World Wrestling Championships;Wrestling at the Summer Olympics
 sport-weightlifting|Olympic weightlifting||List of world records in Olympic weightlifting;World Weightlifting Championships
@@ -32,8 +32,8 @@ sport-rowing|Rowing (sport)||World Rowing Championships;List of world best times
 sport-canoe|Canoe sprint||ICF Canoe Sprint World Championships;Canoeing at the Summer Olympics
 sport-fencing|Fencing||World Fencing Championships;Fencing at the Summer Olympics
 sport-equestrian|Equestrianism||FEI World Equestrian Games;Equestrian events at the Summer Olympics
-sport-sailing-surfing|Sailing (sport)||America's Cup;Sailing at the Summer Olympics;World Surf League
-sport-urban-olympic|Skateboarding||Skateboarding at the Summer Olympics;Sport climbing at the Summer Olympics
+sport-sailing-surfing|Sailing (sport)||America's Cup;Sailing at the Summer Olympics;World Surf League;World Surfing Games
+sport-urban-olympic|Skateboarding||Skateboarding at the Summer Olympics;Sport climbing at the Summer Olympics;World Climbing Series
 sport-handball|Handball||IHF World Men's Handball Championship;IHF World Women's Handball Championship
 sport-squash|Squash (sport)||World Squash Championships;List of PSA men's number 1 ranked players
 sport-ice-skating|Ice skating||World Figure Skating Championships;List of world records in speed skating
@@ -44,7 +44,7 @@ sport-chess|Chess|FIDE rankings|Comparison of top chess players throughout histo
 sport-afl|Australian rules football||List of VFL/AFL premiers;AFL Women's
 sport-snooker|Snooker|Snooker world rankings|World Snooker Championship
 sport-karate|Karate||World Karate Championships;Karate at the Summer Olympics
-sport-padel|Padel (sport)|Premier Padel|
+sport-padel|Padel (sport)|Premier Padel|Padel World Championship
 sport-pickleball|Pickleball||Major League Pickleball
 sport-sepak-takraw|Sepak takraw||ISTAF World Cup;Sepak takraw at the Asian Games
 sport-netball|Netball|World Netball Rankings|Netball World Cup
@@ -58,19 +58,19 @@ sport-luge|Luge||FIL World Luge Championships;Luge at the Winter Olympics
 sport-speed-skating|Speed skating||List of world records in speed skating;Speed skating at the Winter Olympics
 sport-curling|Curling||World Curling Championships;Curling at the Winter Olympics
 sport-beach-volleyball|Beach volleyball||Beach Volleyball World Championships;Beach volleyball at the Summer Olympics
-sport-3x3-basketball|3x3 basketball||FIBA 3x3 World Cup;3x3 basketball at the Summer Olympics
-sport-lacrosse|Lacrosse||National Lacrosse League
+sport-3x3-basketball|3x3 basketball||FIBA 3x3 World Cup;FIBA 3x3 World Tour;3x3 basketball at the Summer Olympics
+sport-lacrosse|Lacrosse||National Lacrosse League;World Lacrosse Men's Championship;World Lacrosse Women's Championship
 sport-water-polo|Water polo||Water polo at the World Aquatics Championships;Water polo at the Summer Olympics
 sport-artistic-swimming|Artistic swimming||Artistic swimming at the Summer Olympics
 sport-diving|Diving (sport)||Diving at the Summer Olympics
 sport-open-water|Open water swimming||Open water swimming at the World Aquatics Championships
-sport-track-cycling|Track cycling||UCI Track Cycling World Championships;List of world records in track cycling
+sport-track-cycling|Track cycling||UCI Track Cycling World Championships;List of world records in track cycling;UCI Track Cycling Nations Cup
 sport-bmx|BMX racing||UCI BMX World Championships;Cycling at the Summer Olympics
 sport-mountain-biking|Mountain bike racing||UCI Mountain Bike World Championships;UCI Mountain Bike World Cup
 sport-trampoline|Trampolining||Trampoline Gymnastics World Championships
 sport-rhythmic-gymnastics|Rhythmic gymnastics||Rhythmic Gymnastics World Championships
 sport-modern-pentathlon|Modern pentathlon||World Modern Pentathlon Championships;Modern pentathlon at the Summer Olympics
-sport-beach-soccer|Beach soccer||FIFA Beach Soccer World Cup
+sport-beach-soccer|Beach soccer|BSWW World Ranking|FIFA Beach Soccer World Cup
 sport-futsal|Futsal||FIFA Futsal World Cup
 sport-rugby-sevens|Rugby sevens||SVNS;Rugby World Cup Sevens
 sport-greco-roman-wrestling|Greco-Roman wrestling||List of World and Olympic Champions in Greco-Roman wrestling
@@ -83,8 +83,8 @@ sport-kho-kho|Kho-kho||Kho Kho World Cup;Ultimate Kho Kho
 sport-mallakhamb|Mallakhamba||
 sport-bowling|Ten-pin bowling||World Tenpin Bowling Championships
 sport-darts|Darts|PDC Order of Merit|PDC World Darts Championship
-sport-ultimate-frisbee|Ultimate (sport)||
-sport-floorball|Floorball|IFF World Ranking|
+sport-ultimate-frisbee|Ultimate (sport)||World Ultimate Championships
+sport-floorball|Floorball|IFF World Ranking|Women's World Floorball Championship
 sport-inline-skating|Inline speed skating||World Skate Games;Inline Speed Skating World Championships
 sport-orienteering|Orienteering||World Orienteering Championships
 sport-waterskiing|Water skiing||

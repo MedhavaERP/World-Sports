@@ -81,6 +81,11 @@ These rules apply to everyone who changes this site, people and AI tools alike. 
 5. No secret keys in `public/` or in Git.
 6. Scores and news are never stored for offline use, so an old score cannot look live.
 
+- Page addresses are plain (`/sport/cricket`), not `#/…`. Files are linked from the root (`/js/…`). Old `#/` links must keep working.
+- `public/` is the source. `tools/build-pages.js` writes `dist/`, which is what Firebase publishes; never edit `dist/` by hand.
+- Ask a source only for what the open page needs. At opening: the main feeds only. A page that is still loading must say so, never "no matches".
+- Never state Olympic status, records or rankings from memory. Link the official page or a dated source, or say that none was found.
+
 ## 7. Before every publish
 - [ ] `npm test` passes
 - [ ] `npm run check:live` shows every source answering
@@ -95,3 +100,4 @@ These rules apply to everyone who changes this site, people and AI tools alike. 
 - 27 Dec 2026: owner chose white, navy and red. Whole site restyled; logo A (Speed W) is final.
 - 27 Dec 2026: all 100 sports listed and given pages; match, team and player pages; commentary; any-date matches; 24 languages; sources credited everywhere; unsourced reports, biographies and rankings removed.
 - 27 Dec 2026: every current ESPN league added (88 leagues at the time), league filters and coverage counts; ranking tables checked one by one, old and wrong ones removed.
+- 27 Dec 2026: full audit and fixes. Unsourced Olympic text removed; requests at opening cut from 62 to 15; a page, sitemap entry and share picture for each sport; more league tables and rankings; clear notes where a source has nothing; headings translated.

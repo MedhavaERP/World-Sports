@@ -34,7 +34,7 @@
   const SRC = Object.fromEntries((window.SPORT_SOURCES || []).map(x => [x.id, x]));
   const RANKED = (window.ALL_SPORTS_DIRECTORY || []).map(d => {
     const id = SHORT[d.id] || d.id.replace("sport-", ""), old = HUBS[id] || {}, wiki = SRC[d.id] || { main: d.name, rank: [], best: [] };
-    HUBS[id] = { ...old, name: old.name || d.name.replace(/ \(.*\)$/, ""), rank: d.rank, body: d.body, category: d.category, olympic: d.olympic, wiki, links: old.links || [[d.body.split("(")[0].trim(), d.url]].concat(d.olympicUrl ? [["Olympics", d.olympicUrl]] : []), word: old.name || wiki.main.replace(/\s*\(.*\)/, "") };
+    HUBS[id] = { ...old, name: old.name || d.name.replace(/ \(.*\)$/, ""), rank: d.rank, body: d.body, category: d.category, oly: !!d.oly, wiki, links: old.links || [[d.body.split("(")[0].trim(), d.url]].concat(d.olympicUrl ? [["Olympics", d.olympicUrl]] : []), word: old.name || wiki.main.replace(/\s*\(.*\)/, "") };
     return id;
   });
   let localNames = {};
@@ -58,7 +58,7 @@
   const RECENT = 14 * 864e5;
   const allMatches = () => {
     const seen = new Set();
-    return F.sortMatches([...((S.scores && S.scores.matches) || []), ...Object.values(S.slow || {}).flat(), ...Object.values(S.extra).flat(), ...Object.values(S.days || {}).flat().filter(Boolean), ...(S.teamMatches || [])].filter(m => !seen.has(m.id) && seen.add(m.id)));
+    return F.sortMatches([...Object.values(S.src || {}).flatMap(x => x.matches), ...Object.values(S.extra).flat(), ...Object.values(S.days || {}).flat().filter(Boolean), ...(S.teamMatches || [])].filter(m => !seen.has(m.id) && seen.add(m.id)));
   };
   const current = () => allMatches().filter(m => m.live || Math.abs(Date.now() - Date.parse(m.start)) < RECENT);
   const filterMatches = (list, sport, status) => list.filter(m => (sport === "all" || m.hub === sport) &&
@@ -86,7 +86,8 @@
   // ---------- match card ----------
   function matchCard(m) {
     const name = m.teams.length === 2 ? `${m.teams[0].name} v ${m.teams[1].name}` : m.name;
-    const foot = m.state === "pre" ? whenOf(m) : [m.teams.length > 2 ? m.name : "", m.state === "post" ? dayOf(m) : "", m.detail].filter(Boolean).join(" · ");
+    const waiting = m.live && m.teams.length && !m.teams.some(x => x.score);
+    const foot = m.state === "pre" ? whenOf(m) : [waiting ? t("scoreSoon") : "", m.teams.length > 2 ? m.name : "", m.state === "post" ? dayOf(m) : "", m.detail].filter(Boolean).join(" · ");
     return `<article class="panel panel-hover match">
       <div class="flex items-center justify-between gap-3"><span class="text-[.8125rem] text-slate-400 truncate">${esc(m.league)}</span><span class="${tones[m.tone]}">${esc(nice(m.badge))}</span></div>
       <div class="space-y-2">${m.teams.length ? m.teams.map(t => `<div class="flex items-center justify-between gap-3"><span class="flex items-center gap-2.5 min-w-0">${logo(t)}<span class="truncate font-semibold ${t.winner || m.state !== "post" ? "text-white" : "text-slate-300"}">${esc(t.name)}</span></span><span class="num font-bold text-right ${t.score.length > 7 ? "text-sm" : "text-lg leading-none"} ${t.winner || m.state !== "post" ? "text-white" : "text-slate-400"}">${esc(t.score)}</span></div>`).join("") : `<p class="font-semibold text-white">${esc(m.name)}</p>`}</div>
@@ -173,7 +174,7 @@
     box.innerHTML = list.slice(2, 10).map(a => newsCard(a, { size: "text-base" })).join("");
   }
   const countOf = (h, list) => { const ms = list.filter(m => m.hub === h), live = ms.filter(m => m.live).length; return live ? `<small class="on">${live} ${t("live")}</small>` : ms.length ? `<small>${ms.length} ${t("matches")}</small>` : ""; };
-  const sportRow = (h, list) => `<a href="#/sport/${h}"><span class="flex items-center gap-3 min-w-0"><span class="rk">${HUBS[h].rank || ""}</span><span class="truncate">${esc(nameOf(h))}</span></span>${countOf(h, list)}</a>`;
+  const sportRow = (h, list) => `<a href="/sport/${h}"><span class="flex items-center gap-3 min-w-0"><span class="rk">${HUBS[h].rank || ""}</span><span class="truncate">${esc(nameOf(h))}</span></span>${countOf(h, list)}</a>`;
   function renderCategories() {
     const list = current(), key = RANKED.map(h => countOf(h, list)).join() + I18n.lang + Object.keys(localNames).length;
     if (S.catKey === key) return; S.catKey = key;
@@ -183,7 +184,7 @@
   function renderSports() {
     const cats = [...new Set(RANKED.map(h => HUBS[h].category))], q = ($("sports-q").value || "").toLowerCase().trim();
     $("sports-cats").innerHTML = pill('data-act="cat" data-v=""', t("all"), !S.cat) + cats.map(c => pill(`data-act="cat" data-v="${esc(c)}"`, esc(c), S.cat === c)).join("") + pill('data-act="cat" data-v="olympic"', t("olympics"), S.cat === "olympic");
-    const show = RANKED.filter(h => (!S.cat || HUBS[h].category === S.cat || (S.cat === "olympic" && /summer|winter|olympic sport/i.test(HUBS[h].olympic) && !/not |non-/i.test(HUBS[h].olympic))) && (!q || `${nameOf(h)} ${HUBS[h].name} ${HUBS[h].body}`.toLowerCase().includes(q)));
+    const show = RANKED.filter(h => (!S.cat || HUBS[h].category === S.cat || (S.cat === "olympic" && HUBS[h].oly)) && (!q || `${nameOf(h)} ${HUBS[h].name} ${HUBS[h].body}`.toLowerCase().includes(q)));
     $("sports-list").innerHTML = show.length ? show.map(h => sportRow(h, current())).join("") : `<p class="text-slate-400 py-6">${t("nothingFound")}</p>`;
   }
 
@@ -288,12 +289,12 @@
     if (!force && box.dataset.key === key && !["matches"].includes(S.hubTab) && !(S.hubTab === "news" && F.NEWS[h])) return;
     box.dataset.key = key;
     if (S.hubTab === "overview") {
-      box.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-12 gap-8"><div id="ov" class="lg:col-span-8">${busy()}</div><aside class="lg:col-span-4 space-y-4"><div class="panel p-5"><dl class="text-sm space-y-3"><div><dt class="text-slate-400">${t("governingBody")}</dt><dd class="font-semibold">${esc(hub.body)}</dd></div>${hub.olympic ? `<div><dt class="text-slate-400">${t("olympics")}</dt><dd class="font-semibold">${esc(hub.olympic)}</dd></div>` : ""}</dl></div><div class="flex flex-wrap gap-3">${newsSearch(h)}</div></aside></div>`;
+      box.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-12 gap-8"><div id="ov" class="lg:col-span-8">${busy()}</div><aside class="lg:col-span-4 space-y-4"><div class="panel p-5"><dl class="text-sm space-y-3"><div><dt class="text-slate-400">${t("governingBody")}</dt><dd class="font-semibold">${esc(hub.body)}</dd></div>${hub.oly ? `<div><dt class="text-slate-400">${t("olympics")}</dt><dd><a class="font-semibold text-cyan-400 underline" href="${esc((hub.links.find(l => /olympics\.com/.test(l[1])) || [0, "https://www.olympics.com/en/sports/"])[1])}" target="_blank" rel="noopener noreferrer">olympics.com ↗</a></dd></div>` : ""}${F.TABLES[h] || F.RANKINGS[h] || hub.wiki.rank.length ? "" : `<div><dt class="text-slate-400">${t("rankings")}</dt><dd>${t("noRanking")}</dd></div>`}</dl></div><div class="flex flex-wrap gap-3">${newsSearch(h)}</div></aside></div>`;
       fill("ov", async () => { const a = await W.article(c.main, I18n.lang); return a ? isEnglish(a.lang) + `<div lang="${a.lang}">${paras(a.intro)}</div>` + wikiCredit(a.url, a.title) : empty(t("notAvailable")); });
     } else if (S.hubTab === "matches") {
       const list = allMatches().filter(m => m.hub === h && (m.live || Date.parse(m.start) > Date.now() - 120 * 864e5)), onlyDb = !!F.HUB_EXTRA[h];
       box.innerHTML = !S.scores ? (S.error ? errorBox() : skeleton(3)) : list.length ? leagueView(list)
-        : onlyDb && S.extraBusy === h ? skeleton(3) : empty(t("noMatches"), hub.links.map(l => `<a class="text-cyan-400 underline" href="${esc(l[1])}" target="_blank" rel="noopener noreferrer">${esc(l[0])} ↗</a>`).join(" · "));
+        : (onlyDb && S.extraBusy === h) || pending(h) ? skeleton(3) : empty(t("noMatches"), hub.links.map(l => `<a class="text-cyan-400 underline" href="${esc(l[1])}" target="_blank" rel="noopener noreferrer">${esc(l[0])} ↗</a>`).join(" · "));
     } else if (S.hubTab === "news") {
       const list = ((S.news && S.news.articles) || []).filter(a => a.hub === h);
       if (box.querySelector("#wn")) { const e = box.querySelector("#en"); if (e) e.innerHTML = list.map(a => newsCard(a)).join(""); return; }
@@ -314,7 +315,7 @@
       const L = F.LEADERS[h]; if (!L.some(l => l[0] === S.lead)) S.lead = L[0][0];
       box.innerHTML = `<div class="flex gap-2 overflow-x-auto no-scrollbar mb-5">${L.map(l => pill(`data-act="lead" data-v="${l[0]}"`, esc(l[1]), l[0] === S.lead)).join("")}</div><div id="ld">${busy()}</div>`;
       const lg = S.lead;
-      fill("ld", async () => { const c = await F.loadLeaders(h, lg); return c.length ? `<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">${c.map(x => `<section><h2 class="text-lg font-bold mb-2">${esc(x.name)}</h2>${tableHtml(["#", t("player"), t("team"), ""], x.rows.slice(0, 10).map((r, i) => [i + 1, { html: r.id ? `<a class="font-semibold hover:underline" href="#/player/${h}/${lg}/${esc(r.id)}">${esc(r.name)}</a>` : esc(r.name) }, r.team, { html: `<b class="num">${esc(r.value)}</b>` }]))}</section>`).join("")}</div><p class="text-xs text-slate-400 mt-4">${t("source")}: ESPN</p>` : empty(t("noTable")); });
+      fill("ld", async () => { const c = await F.loadLeaders(h, lg); return c.length ? `<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">${c.map(x => `<section><h2 class="text-lg font-bold mb-2">${esc(x.name)}</h2>${tableHtml(["#", t("player"), t("team"), ""], x.rows.slice(0, 10).map((r, i) => [i + 1, { html: r.id ? `<a class="font-semibold hover:underline" href="/player/${h}/${lg}/${esc(r.id)}">${esc(r.name)}</a>` : esc(r.name) }, r.team, { html: `<b class="num">${esc(r.value)}</b>` }]))}</section>`).join("")}</div><p class="text-xs text-slate-400 mt-4">${t("source")}: ESPN</p>` : empty(t("noTable")); });
     } else if (S.hubTab === "history") {
       const hist = hubHistory(h);
       box.innerHTML = `<div id="hs" class="max-w-3xl">${busy()}</div>` + (hist.length ? `<h2 class="text-lg font-bold mt-10 mb-3">${t("historicMatches")}</h2><div class="grid grid-cols-1 sm:grid-cols-2 gap-4">${hist.map(m => `<button onclick="ArchiveCenter.openMatchModal('${esc(m.id)}')" class="panel panel-hover p-4 text-left"><span class="text-xs font-semibold text-amber-400">${esc(m.year)}</span><span class="block font-bold text-white mt-1">${esc(m.event)}</span></button>`).join("")}</div>` : "");
@@ -336,7 +337,7 @@
     try {
       const groups = await F.loadTable(h, path);
       html = groups.map(g => `<h3 class="font-bold text-white mb-2 mt-5 first:mt-0">${esc(g.name)}${g.season && !/\d{4}/.test(g.name) ? ` <span class="text-slate-400 font-normal text-sm">${esc(g.season)}</span>` : ""}</h3>` +
-        tableHtml(["#", h === "f1" && !/construct/i.test(g.name) ? t("player") : t("team"), ...F.TABLES[h].cols.map(c => c[0])], g.rows.map((r, i) => [i + 1, { html: `<span class="flex items-center gap-2">${r.logo ? `<img src="${esc(r.logo)}" alt="" loading="lazy" class="w-5 h-5 object-contain" data-fallback="${esc(initials(r))}">` : ""}${r.id && F.hasTeams(h) ? `<a class="hover:underline" href="#/team/${h}/${path.split("/")[1]}/${esc(r.id)}">${esc(r.name)}</a>` : esc(r.name)}</span>` }, ...r.cells]), true)).join("") + `<p class="text-xs text-slate-400 mt-3">${t("source")}: ESPN</p>`;
+        tableHtml(["#", ["f1", "motorsport"].includes(h) && !/construct/i.test(g.name) ? t("player") : t("team"), ...F.TABLES[h].cols.map(c => c[0])], g.rows.map((r, i) => [i + 1, { html: `<span class="flex items-center gap-2">${r.logo ? `<img src="${esc(r.logo)}" alt="" loading="lazy" class="w-5 h-5 object-contain" data-fallback="${esc(initials(r))}">` : ""}${r.id && F.hasTeams(h) ? `<a class="hover:underline" href="/team/${h}/${path.split("/")[1]}/${esc(r.id)}">${esc(r.name)}</a>` : esc(r.name)}</span>` }, ...r.cells]), true)).join("") + `<p class="text-xs text-slate-400 mt-3">${t("source")}: ESPN</p>`;
       if (!groups.length) html = empty(t("noTable"));
     } catch (e) { html = empty(t("notAvailable")); }
     if (S.hub === h && S.tablePath === path && $("hub-table")) $("hub-table").innerHTML = html;
@@ -345,7 +346,7 @@
     if (!HUBS[h]) h = "football";
     if (S.hub !== h) { S.hubTab = ""; S.league = ""; S.hubShown = 60; }
     if (!S.hubTab) S.hubTab = hasMatches(h) && (!S.scores || F.HUB_EXTRA[h] || allMatches().some(m => m.hub === h)) && [...F.SOURCES, ...F.LATER].some(x => x.hub === h) && allMatches().some(m => m.hub === h) ? "matches" : "overview";
-    S.hub = h; renderHub(true);
+    S.hub = h; renderHub(true); need(h); if (F.NEWS[h]) refreshNews([h]);
     if (F.HUB_EXTRA[h] && !(S.extraAt && Date.now() - S.extraAt[h] < 300000)) {
       S.extraAt = { ...S.extraAt, [h]: Date.now() }; S.extraBusy = h; renderHub();
       const r = await F.loadScores(F.HUB_EXTRA[h]); if (r.failed.length < r.total) S.extra[h] = r.matches; if (S.extraBusy === h) S.extraBusy = ""; renderAll();
@@ -353,17 +354,17 @@
   }
 
   // ---------- match page ----------
-  const openMatch = id => { location.hash = `#/match/${encodeURIComponent(id)}`; };
+  const openMatch = id => { App.go(`/match/${encodeURIComponent(id)}`); };
   const videoCard = v => `<a class="story" href="${esc(v.link)}" target="_blank" rel="noopener noreferrer">${v.image ? `<img class="pic" src="${esc(v.image)}" alt="" loading="lazy" data-fallback="mark">` : `<div class="pic mark">${MARK}</div>`}<h3 class="text-sm mt-2">${esc(v.title)}</h3><p class="meta mt-1">${esc(v.source)} ↗</p></a>`;
   function matchHead(m) {
-    return `<div class="panel p-5 sm:p-7"><div class="flex items-center gap-3 flex-wrap"><span class="${tones[m.tone]}">${esc(nice(m.badge))}</span><a class="font-semibold hover:underline" href="#/sport/${m.hub}">${esc(m.league)}</a>${m.title ? `<span class="text-slate-400 text-sm">${esc(m.title)}</span>` : ""}</div>
+    return `<div class="panel p-5 sm:p-7"><div class="flex items-center gap-3 flex-wrap"><span class="${tones[m.tone]}">${esc(nice(m.badge))}</span><a class="font-semibold hover:underline" href="/sport/${m.hub}">${esc(m.league)}</a>${m.title ? `<span class="text-slate-400 text-sm">${esc(m.title)}</span>` : ""}</div>
       <h1 class="sr-only">${esc(m.name)}</h1>
-      ${m.teams.length ? `<div class="mt-5 space-y-3">${m.teams.map(x => `<div class="flex items-center justify-between gap-4"><span class="flex items-center gap-3 min-w-0">${logo(x, "w-10 h-10")}${x.id && F.hasTeams(m.hub) && m.source === "ESPN" ? `<a class="font-display text-xl sm:text-3xl leading-tight hover:underline" href="#/team/${m.hub}/${esc(m.leagueId)}/${esc(x.id)}">${esc(x.name)}</a>` : `<span class="font-display text-xl sm:text-3xl leading-tight">${esc(x.name)}</span>`}</span><span class="num font-bold text-right ${x.score.length > 7 ? "text-lg sm:text-2xl" : "text-3xl sm:text-5xl"}">${esc(x.score)}</span></div>`).join("")}</div>` : `<p class="font-display text-2xl mt-4">${esc(m.name)}</p>`}
+      ${m.teams.length ? `<div class="mt-5 space-y-3">${m.teams.map(x => `<div class="flex items-center justify-between gap-4"><span class="flex items-center gap-3 min-w-0">${logo(x, "w-10 h-10")}${x.id && F.hasTeams(m.hub) && m.source === "ESPN" ? `<a class="font-display text-xl sm:text-3xl leading-tight hover:underline" href="/team/${m.hub}/${esc(m.leagueId)}/${esc(x.id)}">${esc(x.name)}</a>` : `<span class="font-display text-xl sm:text-3xl leading-tight">${esc(x.name)}</span>`}</span><span class="num font-bold text-right ${x.score.length > 7 ? "text-lg sm:text-2xl" : "text-3xl sm:text-5xl"}">${esc(x.score)}</span></div>`).join("")}</div>` : `<p class="font-display text-2xl mt-4">${esc(m.name)}</p>`}
       <p class="mt-5">${esc([m.state === "pre" ? whenOf(m) : m.detail, m.state !== "pre" ? dayOf(m) : "", m.venue].filter(Boolean).join(" · "))}</p></div>`;
   }
   function renderMatch() {
     const box = $("match-content"), m = allMatches().find(x => x.id === S.matchId);
-    if (!m) { box.innerHTML = S.scores ? empty(t("notAvailable"), `<a class="text-cyan-400 underline" href="#/live">${t("allMatches")}</a>`) : S.error ? errorBox() : busy(); return; }
+    if (!m) { box.innerHTML = S.scores ? empty(t("notAvailable"), `<a class="text-cyan-400 underline" href="/live">${t("allMatches")}</a>`) : S.error ? errorBox() : busy(); return; }
     document.title = `${m.name} | World Sports`;
     const hub = HUBS[m.hub];
     if (box.dataset.id !== `${m.id}|${I18n.lang}`) {
@@ -395,7 +396,7 @@
       if (d.lineups.length) html += sec(t("lineups"), `<div class="grid grid-cols-1 sm:grid-cols-2 gap-6">${d.lineups.map(l => `<div class="panel p-4"><h3 class="font-bold">${esc(l.team)}${l.formation ? ` <span class="text-slate-400 font-normal">${esc(l.formation)}</span>` : ""}</h3><ul class="mt-2 text-sm">${l.players.map(p => `<li class="py-1 flex gap-2 ${p.starter ? "" : "text-slate-400"}"><span class="num w-7">${esc(p.no)}</span><span>${esc(p.name)}</span><span class="text-slate-400 ml-auto">${esc(p.role)}</span></li>`).join("")}</ul></div>`).join("")}</div>`);
       if (d.videos.length) html += sec(t("videos"), `<div class="grid grid-cols-2 lg:grid-cols-4 gap-4">${d.videos.slice(0, 8).map(videoCard).join("")}</div>`);
       if (html) html += `<p class="text-xs text-slate-400">${t("source")}: ${esc(m.source)}</p>`;
-      else html = m.state === "pre" ? `<p class="text-sm text-slate-400">${t("reportLater")}</p>` : `<p class="text-sm text-slate-400">${t("noReport")}</p>`;
+      else html = m.state === "pre" ? `<p class="text-sm text-slate-400">${t("reportLater")}</p>` : `<div class="panel p-5"><p>${t("noReport")}</p><div class="flex flex-wrap gap-3 mt-4">${m.link ? `<a class="btn-soft" href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">${esc(m.source)} ↗</a>` : ""}<a class="btn-soft" href="https://news.google.com/search?q=${encodeURIComponent(m.name)}&hl=${I18n.lang}" target="_blank" rel="noopener noreferrer">Google News ↗</a></div></div>`;
     } catch (e) { html = empty(t("notAvailable"), `<button data-act="retry-match" class="text-cyan-400 underline">${t("tryAgain")}</button>`); S.detailAt = 0; }
     if (S.matchId === m.id && $("m-body")) $("m-body").innerHTML = html;
   }
@@ -406,20 +407,21 @@
     const box = $("team-content"), key = `team/${hub}/${league}/${id}/${I18n.lang}`; box.dataset.key = key; box.innerHTML = busy();
     try {
       const x = await F.loadTeam(hub, league, id); if (box.dataset.key !== key) return; if (!x || !x.name) throw new Error("no team");
+      if (!x.matches.length) x.matches = allMatches().filter(m => m.hub === hub && m.teams.some(k => k.id === String(id)));
       S.teamMatches = x.matches; document.title = `${x.name} | World Sports`;
       const live = x.matches.filter(m => m.live), next = x.matches.filter(m => m.state === "pre").sort((a, b) => Date.parse(a.start) - Date.parse(b.start)), past = x.matches.filter(m => m.state === "post").sort((a, b) => Date.parse(b.start) - Date.parse(a.start));
       const block = (title, l) => l.length ? `<section class="mt-10"><h2 class="text-xl font-bold mb-3">${title}</h2><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${l.slice(0, 9).map(matchCard).join("")}</div></section>` : "";
-      box.innerHTML = `<div class="flex items-center gap-5">${logo({ logo: x.logo, name: x.name }, "w-20 h-20")}<div><h1 class="h-section">${esc(x.name)}</h1><p class="text-slate-400 mt-1">${esc([x.standing, x.record].filter(Boolean).join(" · "))}</p><a class="text-cyan-400 font-semibold text-sm" href="#/sport/${hub}">${esc(nameOf(hub))}</a></div></div>
+      box.innerHTML = `<div class="flex items-center gap-5">${logo({ logo: x.logo, name: x.name }, "w-20 h-20")}<div><h1 class="h-section">${esc(x.name)}</h1><p class="text-slate-400 mt-1">${esc([x.standing, x.record].filter(Boolean).join(" · "))}</p><a class="text-cyan-400 font-semibold text-sm" href="/sport/${hub}">${esc(nameOf(hub))}</a></div></div>
         ${block(t("live"), live)}${block(t("upcoming"), next)}${block(t("results"), past)}
-        ${x.squad.length ? `<section class="mt-10"><h2 class="text-xl font-bold mb-3">${t("squad")}</h2>${tableHtml(["#", t("player"), "", ""], x.squad.map(p => [p.no, { html: p.id ? `<a class="font-semibold hover:underline" href="#/player/${hub}/${esc(league)}/${esc(p.id)}">${esc(p.name)}</a>` : esc(p.name) }, p.role, p.from]))}</section>` : ""}<p class="text-xs text-slate-400 mt-4">${t("source")}: ESPN</p>`;
-    } catch (e) { if (box.dataset.key === key) box.innerHTML = empty(t("notAvailable"), `<a class="text-cyan-400 underline" href="#/sport/${HUBS[hub] ? hub : "football"}">${t("allSports")}</a>`); }
+        ${x.squad.length ? `<section class="mt-10"><h2 class="text-xl font-bold mb-3">${t("squad")}</h2>${tableHtml(["#", t("player"), "", ""], x.squad.map(p => [p.no, { html: p.id ? `<a class="font-semibold hover:underline" href="/player/${hub}/${esc(league)}/${esc(p.id)}">${esc(p.name)}</a>` : esc(p.name) }, p.role, p.from]))}</section>` : `<p class="text-sm text-slate-400 mt-8">${t("squad")}: ${t("notAvailable")}</p>`}<p class="text-xs text-slate-400 mt-4">${t("source")}: ESPN</p>`;
+    } catch (e) { if (box.dataset.key === key) box.innerHTML = empty(t("notAvailable"), `<a class="text-cyan-400 underline" href="/sport/${HUBS[hub] ? hub : "football"}">${t("allSports")}</a>`); }
   }
   async function showPlayer(hub, league, id) {
     const box = $("team-content"), key = `player/${hub}/${league}/${id}/${I18n.lang}`; box.dataset.key = key; box.innerHTML = busy();
     try {
       const p = await F.loadPlayer(hub, league, id); if (box.dataset.key !== key) return; if (!p) throw new Error("no player");
       document.title = `${p.name} | World Sports`;
-      box.innerHTML = `<div class="flex items-center gap-5 flex-wrap">${p.photo ? `<img src="${esc(p.photo)}" alt="" class="w-28 h-28 object-cover rounded-full bg-slate-800" data-fallback="${esc(initials(p))}">` : ""}<div><h1 class="h-section">${esc(p.name)}</h1><p class="text-slate-400 mt-1">${esc([p.role, p.nation, p.age, p.height].filter(Boolean).join(" · "))}</p>${p.team ? `<a class="text-cyan-400 font-semibold" href="#/team/${hub}/${esc(league)}/${esc(p.teamId)}">${esc(p.team)}</a>` : ""}</div></div>
+      box.innerHTML = `<div class="flex items-center gap-5 flex-wrap">${p.photo ? `<img src="${esc(p.photo)}" alt="" class="w-28 h-28 object-cover rounded-full bg-slate-800" data-fallback="${esc(initials(p))}">` : ""}<div><h1 class="h-section">${esc(p.name)}</h1><p class="text-slate-400 mt-1">${esc([p.role, p.nation, p.age, p.height].filter(Boolean).join(" · "))}</p>${p.team ? `<a class="text-cyan-400 font-semibold" href="/team/${hub}/${esc(league)}/${esc(p.teamId)}">${esc(p.team)}</a>` : ""}</div></div>
         ${p.stats.length ? `<section class="mt-8"><h2 class="text-xl font-bold mb-3">${esc(p.season || t("playerStats"))}</h2><div class="grid grid-cols-2 sm:grid-cols-4 gap-3">${p.stats.map(x => `<div class="panel p-4"><div class="num font-bold text-2xl">${esc(x[1])}</div><div class="text-sm text-slate-400 mt-1">${esc(x[0])}</div></div>`).join("")}</div></section>` : ""}
         ${p.videos.length ? `<section class="mt-10"><h2 class="text-xl font-bold mb-3">${t("videos")}</h2><div class="grid grid-cols-2 lg:grid-cols-4 gap-4">${p.videos.map(videoCard).join("")}</div></section>` : ""}
         <section class="mt-10 max-w-3xl"><h2 class="text-xl font-bold mb-3">${t("overview")}</h2><div id="pl-text"></div></section>
@@ -432,28 +434,42 @@
   function renderAll() {
     [() => window.TeamBuilder && TeamBuilder.renderMatches(), renderRail, renderCategories, renderHero, renderStrip, renderHomeNews, renderLive, renderNews, () => { if (App.currentView === "sport") renderHub(); }, () => { if (App.currentView === "match") renderMatch(); }].forEach(f => { try { f(); } catch (e) { console.warn("Render problem:", e); } });
   }
-  async function refresh() {
+  // Every source keeps its own last answer, so one that fails never empties the page.
+  const keyOf = x => `${x.sport || x.path}|${x.add || 0}`, SRCS = S.src = {};
+  async function load(list) {
+    const got = await Promise.all(list.map(async x => { const r = await F.loadScores([x]); if (!r.failed.length) SRCS[keyOf(x)] = { x, matches: r.matches }; return r.failed[0]; }));
+    return got.filter(Boolean);
+  }
+  async function refresh(all) {
     if (S.loading) return; S.loading = true;
     try {
-      let r = await F.loadScores();
+      // After the first load only sports with a match in play, or about to start, are asked again each minute.
+      const soon = Date.now() + 3e5, busySrc = Object.values(SRCS).filter(s => s.matches.some(m => m.live || (m.state === "pre" && !m.timeTBD && Date.parse(m.start) < soon))).map(s => s.x);
+      const list = all || !S.scores ? F.SOURCES : busySrc; if (!list.length) return;
+      let failed = await load(list), whole = failed.length === list.length;
       // If visitors' browsers cannot reach the feed, use our own server when one is running.
-      if (r.failed.length === r.total) try { const x = await fetch("/api/all-live-games"); if (x.ok) r = await x.json(); } catch (e) { /* handled below */ }
-      const allFailed = r.failed.length === r.total;
-      S.stale = allFailed && !!S.scores; S.error = allFailed && !S.scores;
-      if (!allFailed) S.scores = r;
+      if (whole && !S.scores) try { const x = await fetch("/api/all-live-games"); if (x.ok) { const r = await x.json(); SRCS.api = { x: {}, matches: r.matches }; failed = r.failed; whole = false; } } catch (e) { /* handled below */ }
+      S.stale = whole && !!S.scores; S.error = whole && !S.scores;
+      if (!whole) S.scores = { updatedAt: new Date().toISOString(), failed };
     } finally { S.loading = false; }
     renderAll();
   }
-  // The other leagues: each answer is kept by league, so a league that fails once keeps its last matches.
-  async function refreshLater(onlyLive) {
-    const keyOf = x => `${x.path}|${x.add || 0}`, S2 = S.slow = S.slow || {};
-    const list = F.LATER.filter(x => !onlyLive || (S2[keyOf(x)] || []).some(m => m.live || (m.state === "pre" && Date.parse(m.start) < Date.now() + 3e5)));
-    await Promise.all(list.map(async x => { const r = await F.loadScores([x]); if (!r.failed.length) S2[keyOf(x)] = r.matches; }));
-    if (list.length) renderAll();
+  // Loads the other leagues when a page needs them, at most once in 10 minutes each.
+  const asked = {}, waiting = new Set(), pending = hub => [...waiting].some(x => !hub || x.hub === hub || x.type === "header");
+  async function need(hub) {
+    const list = F.LATER.filter(x => (!hub || x.hub === hub) && !(Date.now() - asked[keyOf(x)] < 6e5)); if (!list.length) return;
+    list.forEach(x => { asked[keyOf(x)] = Date.now(); waiting.add(x); }); renderAll();
+    const failed = await load(list).finally(() => list.forEach(x => waiting.delete(x)));
+    if (failed.length) list.forEach(x => { if (!SRCS[keyOf(x)]) delete asked[keyOf(x)]; }); renderAll();
   }
-  async function refreshNews() {
-    const r = await F.loadNews(undefined, I18n.lang); S.newsError = !r.articles.length && !S.news;
-    if (r.articles.length) S.news = r;
+  const HOME_NEWS = ["cricket", "football", "f1", "basketball", "tennis", "nfl"], newsAt = {};
+  async function refreshNews(hubs = HOME_NEWS, force) {
+    const lang = I18n.lang, list = hubs.filter(h => F.NEWS[h] && (force || !(Date.now() - newsAt[h] < 6e5))); if (!list.length) return;
+    list.forEach(h => { newsAt[h] = Date.now(); });
+    const r = await F.loadNews(list, lang); if (lang !== I18n.lang) return;
+    const bad = new Set(r.failed.map(f => f.hub)); bad.forEach(h => { delete newsAt[h]; });
+    S.newsError = !r.articles.length && !S.news;
+    if (r.articles.length) S.news = { articles: [...((S.news && S.news.articles) || []).filter(a => !list.includes(a.hub) || bad.has(a.hub)), ...r.articles].sort((a, b) => Date.parse(b.date) - Date.parse(a.date)) };
     renderAll();
   }
 
@@ -464,13 +480,13 @@
     "live-sport": d => { S.liveSport = d.v; S.liveShown = 30; renderLive(); }, "live-status": d => { S.liveStatus = d.v; S.liveShown = 30; renderLive(); },
     more: () => { S.liveShown += 30; renderLive(); }, "news-sport": d => { S.newsSport = d.v; renderNews(); },
     "hub-tab": d => { S.hubTab = d.v; renderHub(true); }, table: d => { S.tablePath = d.v; document.querySelectorAll("[data-act=table]").forEach(b => { const on = b.dataset.v === d.v; b.classList.toggle("pill-on", on); b.setAttribute("aria-pressed", on); }); $("hub-table").innerHTML = busy(); loadTable(S.hub, d.v); },
-    retry: () => { S.error = false; renderAll(); refresh(); }, "retry-news": () => { S.newsError = false; renderAll(); refreshNews(); }
+    retry: () => { S.error = false; renderAll(); refresh(true); }, "retry-news": () => { S.newsError = false; renderAll(); refreshNews(undefined, true); }
   };
 
   window.Main = {
-    HUBS, RANKED, esc, current, nameOf, openHub, openMatch, showMatch, showTeam, showPlayer, wikiInto, articleInto, matches: allMatches, articles: () => (S.news && S.news.articles) || [],
+    HUBS, RANKED, need, allNews: () => refreshNews(Object.keys(F.NEWS)), esc, current, nameOf, openHub, openMatch, showMatch, showTeam, showPlayer, wikiInto, articleInto, matches: allMatches, articles: () => (S.news && S.news.articles) || [],
     async setLanguage() {
-      S.catKey = ""; localNames = {}; S.detailAt = 0; ArchiveCenter.render(); renderAll(); S.news = null; refreshNews();
+      S.catKey = ""; localNames = {}; S.detailAt = 0; ArchiveCenter.render(); renderAll(); const had = [...new Set([...HOME_NEWS, ...Object.keys(newsAt)])]; S.news = null; refreshNews(had, true);
       const lang = I18n.lang; try { const n = await W.names(RANKED.map(h => HUBS[h].wiki.main), lang); if (lang === I18n.lang) { localNames = n; S.catKey = ""; renderAll(); } } catch (e) { /* English names stay */ }
     },
     init() {
@@ -487,9 +503,9 @@
         if (img.dataset.fallback === "mark") { box.className = "pic mark"; box.innerHTML = MARK; } else { box.className = `mono-mark ${img.className} ${img.classList.contains("crest") ? "text-3xl" : "text-[11px]"}`; box.textContent = img.dataset.fallback; }
         img.replaceWith(box);
       }, true);
-      renderAll(); refresh().then(() => refreshLater()); refreshNews();
-      setInterval(() => { if (!document.hidden) { refresh(); refreshLater(true); } }, 60000);
-      setInterval(() => { if (!document.hidden) refreshLater(); }, 600000);
+      renderAll(); refresh().then(() => setTimeout(() => need("cricket").then(() => need("football")).then(() => need("basketball")), 1500)); refreshNews();
+      setInterval(() => { if (!document.hidden) refresh(); }, 60000);
+      setInterval(() => { if (!document.hidden) { refresh(true); if (["live", "sports"].includes(App.currentView)) need(); } }, 600000);
       setInterval(() => { if (!document.hidden) refreshNews(); }, 600000);
       document.addEventListener("visibilitychange", () => { if (!document.hidden && S.scores && Date.now() - Date.parse(S.scores.updatedAt) > 60000) refresh(); });
     }

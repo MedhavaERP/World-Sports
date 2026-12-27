@@ -83,3 +83,4 @@ html:not(.latin) body :is(h1, h2, h3, a, p, span, button) { letter-spacing: 0 !i
 @media (max-width: 420px) { .top .lang { width: 5.2rem; } .top .wrap { gap: .6rem; } }
 /* English scores and names keep their own reading order inside Urdu and Arabic pages */
 [dir=rtl] :is(p, h1, h2, h3, span, td, th, li, a) { unicode-bidi: plaintext; } [dir=rtl] :is(p, h1, h2, h3, li) { text-align: right; }
+html[lang=en] .only-other { display: none; }
